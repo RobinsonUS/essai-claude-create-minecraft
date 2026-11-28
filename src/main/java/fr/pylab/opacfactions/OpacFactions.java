@@ -34,6 +34,7 @@ public final class OpacFactions {
         container.registerConfig(ModConfig.Type.SERVER, FactionConfig.SPEC);
         modBus.addListener(this::onRegisterTickets);
         NeoForge.EVENT_BUS.register(this);
+        NeoForge.EVENT_BUS.register(new ChatPrompts());
     }
 
     private void onRegisterTickets(RegisterTicketControllersEvent event) {

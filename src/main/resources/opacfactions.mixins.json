@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "fr.pylab.opacfactions.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "PlayerClaimActionRequestHandlerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

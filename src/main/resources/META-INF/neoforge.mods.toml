@@ -13,6 +13,9 @@ Addon serveur pour Open Parties and Claims : factions qui possedent leurs propre
 Chaque joueur garde ses claims perso et peut etre membre de plusieurs factions.
 '''
 
+[[mixins]]
+    config="opacfactions.mixins.json"
+
 [[dependencies.opacfactions]]
     modId="neoforge"
     type="required"

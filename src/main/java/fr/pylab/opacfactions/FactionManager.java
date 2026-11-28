@@ -10,9 +10,11 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.storage.LevelResource;
 import xaero.pac.common.claims.player.api.IPlayerChunkClaimAPI;
+import xaero.pac.common.claims.result.api.ClaimResult;
 import xaero.pac.common.server.ServerData;
 import xaero.pac.common.server.api.OpenPACServerAPI;
 import xaero.pac.common.server.claims.api.IServerClaimsManagerAPI;
+import xaero.pac.common.server.claims.player.ServerPlayerClaimInfo;
 import xaero.pac.common.server.claims.player.api.IServerPlayerClaimInfoAPI;
 import xaero.pac.common.server.expiration.ObjectManagerIOExpirableObject;
 import xaero.pac.common.server.player.config.api.v2.IPlayerConfigAPI;
@@ -48,10 +50,13 @@ public final class FactionManager {
     private final Map<UUID, Faction> byClaimId = new HashMap<>();
     /** joueur invite -> ids des factions qui l'ont invite (en memoire seulement). */
     private final Map<UUID, Set<String>> invites = new HashMap<>();
+    /** joueur -> id de la faction pour qui il claim depuis la carte (absent = pour lui-meme). */
+    private final Map<String, String> targets = new HashMap<>();
 
     private static final class SaveFile {
-        int version = 1;
+        int version = 2;
         List<Faction> factions = new ArrayList<>();
+        Map<String, String> mapTargets = new HashMap<>();
     }
 
     public record ChunkRef(ResourceLocation dim, int x, int z) {
@@ -95,6 +100,7 @@ public final class FactionManager {
     private void load() {
         byId.clear();
         byClaimId.clear();
+        targets.clear();
         if (!Files.exists(file))
             return;
         try (Reader r = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
@@ -108,6 +114,8 @@ public final class FactionManager {
                     f.reindex();
                     index(f);
                 }
+            if (data != null && data.mapTargets != null)
+                targets.putAll(data.mapTargets);
             OpacFactions.LOGGER.info("[OPAC Factions] {} faction(s) chargee(s)", byId.size());
         } catch (Exception e) {
             OpacFactions.LOGGER.error("[OPAC Factions] Impossible de lire " + file, e);
@@ -117,6 +125,7 @@ public final class FactionManager {
     public void save() {
         SaveFile data = new SaveFile();
         data.factions.addAll(byId.values());
+        data.mapTargets.putAll(targets);
         try {
             Files.createDirectories(file.getParent());
             Path tmp = file.resolveSibling("opacfactions.json.tmp");
@@ -156,6 +165,22 @@ public final class FactionManager {
         return out;
     }
 
+    // ------------------------------------------------------------------ cible des claims faits depuis la carte
+
+    /** La faction pour qui le joueur claim depuis la carte, ou null (pour lui-meme). */
+    public Faction mapTarget(UUID player) {
+        Faction f = byName(targets.get(player.toString()));
+        return f != null && f.isMember(player) ? f : null;
+    }
+
+    public void setMapTarget(UUID player, Faction f) {
+        if (f == null)
+            targets.remove(player.toString());
+        else
+            targets.put(player.toString(), f.id);
+        save();
+    }
+
     // ------------------------------------------------------------------ factions et membres
 
     public Faction create(String name, ServerPlayer leader) {
@@ -176,13 +201,24 @@ public final class FactionManager {
         return net.minecraft.util.Mth.hsvToRgb(hue, 0.75f, 0.95f) & 0xFFFFFF;
     }
 
-    /** Nom et couleur des claims de la faction, visibles sur la carte et a l'entree d'un claim. */
+    /**
+     * Ce que les joueurs voient en entrant dans le claim et sur la carte.
+     * OPAC affiche "<nom du claim> - <proprietaire>'s Claim" : on laisse le nom du claim vide
+     * et on donne un nom de proprietaire a l'UUID de la faction, sinon OPAC affiche l'UUID.
+     */
     public void applyClaimLook(Faction f) {
         IPlayerConfigAPI cfg = OpenPACServerAPI.get(server).getPlayerConfigManager().getLoadedConfig(f.claimId());
-        if (cfg == null)
-            return;
-        cfg.tryToSet(PlayerConfigOptions.CLAIMS_NAME, f.name);
-        cfg.tryToSet(PlayerConfigOptions.CLAIMS_COLOR, f.color);
+        if (cfg != null) {
+            cfg.tryToSet(PlayerConfigOptions.CLAIMS_NAME, "");
+            cfg.tryToSet(PlayerConfigOptions.CLAIMS_COLOR, f.color);
+        }
+        try {
+            IServerPlayerClaimInfoAPI info = claims().getPlayerInfo(f.claimId());
+            if (info instanceof ServerPlayerClaimInfo si)
+                si.setPlayerUsername("Faction " + f.name);
+        } catch (LinkageError | RuntimeException e) {
+            OpacFactions.LOGGER.warn("[OPAC Factions] Impossible de nommer la faction {} dans OPAC : {}", f.name, e.toString());
+        }
     }
 
     public void invite(Faction f, UUID player) {
@@ -194,9 +230,16 @@ public final class FactionManager {
         return s != null && s.contains(f.id);
     }
 
-    public Set<String> invitesOf(UUID player) {
+    public List<Faction> invitesOf(UUID player) {
+        List<Faction> out = new ArrayList<>();
         Set<String> s = invites.get(player);
-        return s == null ? Set.of() : s;
+        if (s != null)
+            for (String id : s) {
+                Faction f = byId.get(id);
+                if (f != null && !f.isMember(player))
+                    out.add(f);
+            }
+        return out;
     }
 
     public void join(Faction f, ServerPlayer player) {
@@ -209,6 +252,8 @@ public final class FactionManager {
 
     public void removeMember(Faction f, UUID player) {
         f.removeMember(player);
+        if (f.id.equals(targets.get(player.toString())))
+            targets.remove(player.toString());
         save();
     }
 
@@ -238,6 +283,7 @@ public final class FactionManager {
         byClaimId.remove(f.claimId());
         for (Set<String> s : invites.values())
             s.remove(f.id);
+        targets.values().removeIf(id -> id.equals(f.id));
         save();
         return n;
     }
@@ -282,6 +328,25 @@ public final class FactionManager {
     public Faction ownerOf(ResourceLocation dim, int x, int z) {
         IPlayerChunkClaimAPI claim = claims().get(dim, x, z);
         return claim == null ? null : byClaimId(claim.getPlayerId());
+    }
+
+    /** Claim un chunk pour la faction, en partant de la position du joueur (distance max d'OPAC). */
+    public ClaimResult.Type claimFor(Faction f, ServerPlayer from, ResourceLocation dim, int x, int z) {
+        if (ownerOf(dim, x, z) == f)
+            return ClaimResult.Type.ALREADY_CLAIMED;
+        if (claimCount(f) >= FactionConfig.MAX_CLAIMS.get())
+            return ClaimResult.Type.CLAIM_LIMIT_REACHED;
+        return claims().tryToClaim(dim, f.claimId(), -1, from.serverLevel().dimension().location(),
+                from.chunkPosition().x, from.chunkPosition().z, x, z, false).getResultType();
+    }
+
+    /** Unclaim un chunk de la faction (retire aussi son forceload). */
+    public ClaimResult.Type unclaimFor(Faction f, ServerPlayer from, ResourceLocation dim, int x, int z) {
+        ChunkRef ref = new ChunkRef(dim, x, z);
+        if (isForced(f, ref))
+            setForced(f, ref, false);
+        return claims().tryToUnclaim(dim, f.claimId(), from.serverLevel().dimension().location(),
+                from.chunkPosition().x, from.chunkPosition().z, x, z, false).getResultType();
     }
 
     // ------------------------------------------------------------------ forceload (tickets NeoForge, independants d'OPAC)
@@ -342,7 +407,6 @@ public final class FactionManager {
     /**
      * OPAC fait expirer les claims d'un "joueur" inactif (playerClaimsExpirationTime, 1 an par defaut).
      * L'UUID d'une faction ne se connecte jamais : on compte l'activite de ses membres a la place.
-     * Utilise une classe interne d'OPAC, d'ou le garde-fou.
      */
     private void registerActivity(Faction f) {
         try {
