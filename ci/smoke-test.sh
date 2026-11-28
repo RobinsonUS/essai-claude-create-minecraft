@@ -16,6 +16,10 @@ URL=$(curl -sSf "https://api.modrinth.com/v2/project/open-parties-and-claims/ver
 echo "OPAC: $URL"
 curl -sSfL -o mods/opac.jar "$URL"
 ls -la mods
+# Alpha (bot du test en jeu) est op au demarrage : UUID hors-ligne = nameUUIDFromBytes("OfflinePlayer:Alpha")
+ALPHA=$(python3 -c 'import hashlib,uuid;h=bytearray(hashlib.md5(b"OfflinePlayer:Alpha").digest());h[6]=h[6]&0x0f|0x30;h[8]=h[8]&0x3f|0x80;print(uuid.UUID(bytes=bytes(h)))')
+echo "[{\"uuid\":\"$ALPHA\",\"name\":\"Alpha\",\"level\":4,\"bypassesPlayerLimit\":false}]" > ops.json
+cat ops.json
 
 mkfifo console
 exec 3<>console
@@ -30,6 +34,9 @@ grep -q "Done (" out.log || { echo "Pas demarre a temps"; tail -100 out.log; exi
 echo "faction liste" >&3
 echo "faction aide" >&3
 sleep 5
+BOT=0
+(cd ../ci && npm install --silent mineflayer@4 vec3 >/dev/null 2>&1 && node bot-test.js) || BOT=$?
+sleep 2
 echo "stop" >&3
 wait $PID || true
 echo "----- extrait du log -----"
@@ -37,4 +44,5 @@ grep -n "OPAC Factions\|\[Faction\]\|opacfactions" out.log || true
 grep -q "\[OPAC Factions\] Addon enregistre" out.log || { echo "ECHEC : addon pas enregistre aupres d'OPAC"; exit 1; }
 grep -q "Aucune faction" out.log || { echo "ECHEC : /faction liste ne repond pas"; exit 1; }
 if grep -n "opacfactions" out.log | grep -qi "exception\|error"; then echo "ECHEC : erreur liee a l'addon"; exit 1; fi
-echo "OK : le serveur demarre avec l'addon"
+if [ "$BOT" != "0" ]; then echo "ECHEC : test en jeu (code $BOT)"; grep -n "openpartiesandclaims\|opacfactions" out.log | grep -i "exception\|error" | head -20 || true; exit 1; fi
+echo "OK : le serveur demarre avec l'addon et le test en jeu passe"
