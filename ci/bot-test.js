@@ -26,14 +26,19 @@ function join(username) {
 
 async function cmd(b, c, wait = 1500) { b.bot.chat(c); await sleep(wait); }
 
+// Le client predit la casse localement : on juge sur le refus d'OPAC dans le chat
+// (bloque) et, sinon, sur l'etat du bloc apres resynchronisation (casse).
 async function tryBreak(b, pos) {
   const block = b.bot.blockAt(pos);
   if (!block || block.name === 'air') return 'deja vide';
+  const before = b.chat.length;
   try {
     await Promise.race([b.bot.dig(block, true), sleep(4000)]);
   } catch (e) { /* refuse cote serveur */ }
   try { b.bot.stopDigging(); } catch (e) { }
   await sleep(1500);
+  const denied = b.chat.slice(before).some(m => m.includes('not allowed to interact'));
+  if (denied) return 'present';
   const after = b.bot.blockAt(pos);
   return after && after.name !== 'air' ? 'present' : 'casse';
 }
@@ -52,7 +57,7 @@ async function tryBreak(b, pos) {
   await cmd(A, '/deop Alpha', 2000);
 
   const y = -61;
-  const p1 = new Vec3(6, y, 8), p2 = new Vec3(10, y, 8), p3 = new Vec3(8, y, 6), p4 = new Vec3(8, y, 11);
+  const p1 = new Vec3(6, y, 8), p2 = new Vec3(10, y, 8), p3 = new Vec3(8, y, 6), p4 = new Vec3(8, y, 11), p5 = new Vec3(11, y, 10);
 
   await cmd(A, '/faction creer Test');
   check('creation de la faction', A.chat.some(m => m.includes('Faction Test creee')));
@@ -82,7 +87,7 @@ async function tryBreak(b, pos) {
 
   await cmd(A, '/faction dissoudre Test confirmer');
   check('dissolution', A.chat.some(m => m.includes('Test est dissoute')));
-  check('apres dissolution, chunk libre', (await tryBreak(B, p4)) === 'casse');
+  check('apres dissolution, chunk libre', (await tryBreak(B, p5)) === 'casse');
 
   console.log('\n===== RESULTATS =====\n' + results.join('\n'));
   A.bot.quit(); B.bot.quit();
