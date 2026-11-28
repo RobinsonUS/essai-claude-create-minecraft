@@ -41,3 +41,33 @@ jobs:
         with:
           name: logs-serveur
           path: srv/logs/
+
+  publier:
+    needs: serveur-test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: opacfactions-jar
+          path: jar
+      - name: Release GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(grep '^mod_version=' gradle.properties | cut -d= -f2)
+          gh release delete "v$V" -y --cleanup-tag || true
+          gh release create "v$V" jar/*.jar --title "OPAC Factions $V" --notes "Compile et teste automatiquement (serveur NeoForge 21.1.267 + OPAC 0.33.0, test en jeu avec deux bots)."
+      - name: Copier le jar sur la branche build
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          cp jar/*.jar /tmp/
+          git checkout --orphan build
+          git rm -rfq .
+          cp /tmp/*.jar .
+          git add *.jar
+          git commit -qm "jar compile depuis ${GITHUB_SHA::7}"
+          git push -f origin build
