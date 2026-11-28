@@ -1,0 +1,35 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+
+[[mods]]
+modId="opacfactions"
+version="${mod_version}"
+displayName="OPAC Factions"
+authors="Robinson"
+displayTest="IGNORE_SERVER_VERSION"
+description='''
+Addon serveur pour Open Parties and Claims : factions qui possedent leurs propres claims.
+Chaque joueur garde ses claims perso et peut etre membre de plusieurs factions.
+'''
+
+[[dependencies.opacfactions]]
+    modId="neoforge"
+    type="required"
+    versionRange="[21.1.0,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.opacfactions]]
+    modId="minecraft"
+    type="required"
+    versionRange="[1.21.1]"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.opacfactions]]
+    modId="openpartiesandclaims"
+    type="required"
+    versionRange="[0.33.0,)"
+    ordering="AFTER"
+    side="BOTH"
