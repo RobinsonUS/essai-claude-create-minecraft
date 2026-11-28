@@ -31,8 +31,8 @@ for i in $(seq 1 240); do
   sleep 2
 done
 grep -q "Done (" out.log || { echo "Pas demarre a temps"; tail -100 out.log; exit 1; }
-echo "faction liste" >&3
-echo "faction aide" >&3
+echo "faction list" >&3
+echo "faction help" >&3
 sleep 5
 BOT=0
 (cd ../ci && npm install --silent mineflayer@4 vec3 >/dev/null 2>&1 && node bot-test.js) || BOT=$?
@@ -42,7 +42,7 @@ wait $PID || true
 echo "----- extrait du log -----"
 grep -n "OPAC Factions\|\[Faction\]\|opacfactions" out.log || true
 grep -q "\[OPAC Factions\] Addon enregistre" out.log || { echo "ECHEC : addon pas enregistre aupres d'OPAC"; exit 1; }
-grep -q "Aucune faction" out.log || { echo "ECHEC : /faction liste ne repond pas"; exit 1; }
+grep -q "Aucune faction" out.log || { echo "ECHEC : /faction list ne repond pas"; exit 1; }
 if grep -n "opacfactions" out.log | grep -qi "exception\|error"; then echo "ECHEC : erreur liee a l'addon"; exit 1; fi
 if [ "$BOT" != "0" ]; then echo "ECHEC : test en jeu (code $BOT)"; grep -n "openpartiesandclaims\|opacfactions" out.log | grep -i "exception\|error" | head -20 || true; exit 1; fi
 echo "OK : le serveur demarre avec l'addon et le test en jeu passe"
