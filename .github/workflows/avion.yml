@@ -14,8 +14,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        avion: [v5_2t]
-        manche: ['', W, S]
+        avion: [v6_e10, v6_e15, v6_e20]
+        manche: [W, A]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

@@ -33,15 +33,16 @@ c "setblock 6 -60 -7 minecraft:redstone_block" 1
 mark "MOTEUR"
 # touches de profondeur (machine a ecrire) : W = voile symetrique + laine violette, S = voile symetrique + laine bleu clair
 case "$PULL" in
-  W) F2=purple_wool;; S) F2=light_blue_wool;; *) F2="";;
+  W) F1=simulated:white_symmetric_sail; F2=purple_wool;; S) F1=simulated:white_symmetric_sail; F2=light_blue_wool;;
+  A) F1=create:white_sail; F2=red_wool;; D) F1=create:white_sail; F2=lime_wool;; *) F2="";;
 esac
 if [ -n "$F2" ]; then
-  c "setblock 8 -60 -6 create:redstone_link[facing=up,receiver=false]{FrequencyFirst:{id:\"simulated:white_symmetric_sail\",count:1},FrequencyLast:{id:\"minecraft:$F2\",count:1}}" 0.2
+  c "setblock 8 -60 -6 create:redstone_link[facing=up,receiver=false]{FrequencyFirst:{id:\"$F1\",count:1},FrequencyLast:{id:\"minecraft:$F2\",count:1}}" 0.2
 fi
 for t in $(seq 1 30); do
   mark "T$t"
   [ -n "$F2" ] && [ "$t" = 6 ] && c "setblock 8 -60 -7 minecraft:redstone_block" 0.1 && mark "MANCHE_$PULL"
-  [ -n "$F2" ] && [ "$t" = 8 ] && c "setblock 8 -60 -7 minecraft:air" 0.1 && mark "LACHE"
+  [ -n "$F2" ] && [ "$t" = 7 ] && c "setblock 8 -60 -7 minecraft:air" 0.1 && mark "LACHE"
   c "sable info @e" 1
 done
 mark "FIN"
