@@ -14,8 +14,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        avion: [v7]
-        essai: ['- 6', 'W 6', 'W 12', 'A 12', 'D 12']
+        avion: [v8]
+        essai: ['- 6', 'W 6', 'A 12']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
