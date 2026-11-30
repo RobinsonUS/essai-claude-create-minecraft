@@ -14,7 +14,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        avion: [v5_0r, v5_2r, v5_3r]
+        avion: [v5_2t]
+        manche: ['', W, S]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -22,11 +23,11 @@ jobs:
           distribution: temurin
           java-version: '21'
       - name: Vol d'essai
-        run: bash ci/avion-test.sh avion/${{ matrix.avion }}.nbt | tee rapport.txt
+        run: bash ci/avion-test.sh avion/${{ matrix.avion }}.nbt '${{ matrix.manche }}' | tee rapport.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: log-${{ matrix.avion }}
+          name: log-${{ matrix.avion }}-${{ matrix.manche }}
           path: |
             rapport.txt
             srv/out.log
