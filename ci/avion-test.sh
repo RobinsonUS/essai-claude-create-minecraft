@@ -31,7 +31,7 @@ c "sable info @e" 2
 c "setblock 6 -60 -6 create:redstone_link[facing=up,receiver=false]{FrequencyFirst:{id:\"minecraft:light_blue_dye\",count:1},FrequencyLast:{id:\"minecraft:light_blue_dye\",count:1}}" 1
 c "setblock 6 -60 -7 minecraft:redstone_block" 1
 mark "MOTEUR"
-for t in $(seq 1 20); do mark "T$t"; c "sable info @e" 1; done
+for t in $(seq 1 30); do mark "T$t"; c "sable info @e" 1; done
 mark "FIN"
 c "stop" 5
 wait $PID || true
