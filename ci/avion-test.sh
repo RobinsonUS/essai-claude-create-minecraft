@@ -18,11 +18,11 @@ grep -q "Done (" out.log || { tail -80 out.log; exit 1; }
 c() { echo "$1" >&3; sleep "${2:-1}"; }
 mark() { c "say ===== $1 =====" 0.5; }
 c "gamerule doDaylightCycle false"; c "gamerule doMobSpawning false"
-c "forceload add -32 -32 48 48" 3
+c "forceload add -200 -64 64 64" 5
 # piste : sol plat a y=-61 ; l'avion est pose avec ses roues a y=-60
 c "place template minecraft:avion 0 -60 0" 3
 mark "POSE"
-c "sable assemble area -1 -61 -1 18 -50 14" 5
+c "sable assemble area -1 -60 -1 18 -50 14" 5
 mark "ASSEMBLE"
 c "sable forceload add @e" 1
 c "sable info @e" 2
@@ -36,3 +36,5 @@ mark "FIN"
 c "stop" 5
 wait $PID || true
 python3 ../ci/avion_report.py out.log
+echo "----- BRUT -----"
+grep -E "=====|Found|Position|Orientation|Velocity|Mass|Assembled|Couldn|Exception" out.log | sed "s/^.*\]: //" | head -150
