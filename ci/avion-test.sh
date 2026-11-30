@@ -2,7 +2,7 @@
 # Test physique d'un avion Create Aeronautics sur un vrai serveur (Create 6.0.10, Aeronautics 1.3.3, Sable 2.0.6).
 # Usage : avion-test.sh <fichier.nbt>
 set -uo pipefail
-NBT=$(realpath "$1"); PULL="${2:-}"; NEO=21.1.267
+NBT=$(realpath "$1"); PULL="${2:-}"; AT="${3:-6}"; NEO=21.1.267
 rm -rf srv && mkdir -p srv/mods && cd srv
 curl -sSfL -o installer.jar "https://maven.neoforged.net/releases/net/neoforged/neoforge/$NEO/neoforge-$NEO-installer.jar"
 java -jar installer.jar --installServer . > install.log 2>&1
@@ -39,10 +39,10 @@ esac
 if [ -n "$F2" ]; then
   c "setblock 8 -60 -6 create:redstone_link[facing=up,receiver=false]{FrequencyFirst:{id:\"$F1\",count:1},FrequencyLast:{id:\"minecraft:$F2\",count:1}}" 0.2
 fi
-for t in $(seq 1 30); do
+for t in $(seq 1 40); do
   mark "T$t"
-  [ -n "$F2" ] && [ "$t" = 6 ] && c "setblock 8 -60 -7 minecraft:redstone_block" 0.1 && mark "MANCHE_$PULL"
-  [ -n "$F2" ] && [ "$t" = 7 ] && c "setblock 8 -60 -7 minecraft:air" 0.1 && mark "LACHE"
+  [ -n "$F2" ] && [ "$t" = "$AT" ] && c "setblock 8 -60 -7 minecraft:redstone_block" 0.1 && mark "MANCHE_$PULL"
+  [ -n "$F2" ] && [ "$t" = "$((AT+1))" ] && c "setblock 8 -60 -7 minecraft:air" 0.1 && mark "LACHE"
   c "sable info @e" 1
 done
 mark "FIN"
