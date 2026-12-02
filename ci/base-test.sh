@@ -24,6 +24,12 @@ tx() { # emetteur au sol pour une couleur, alimente par un bloc de redstone ou u
   else c "setblock $x -60 -8 create:analog_lever[face=floor,facing=north]{State:$lvl}" 0.2; fi
   c "setblock $x -60 -7 create:redstone_link[facing=up,receiver=false]{$F,FrequencyLast:{id:\"minecraft:${col}_wool\",count:1}}" 0.5
 }
+diag() { # lit l'etat de quelques blocs dans le sous-niveau (coordonnees du modele, base posee en 0 -60 0)
+  for p in "5 1 4 bruleur" "6 1 4 recepteur_gaz" "8 16 8 eolienne" "8 2 13 rsc" "8 2 11 embrayage" "4 3 17 helice_o" "12 3 17 helice_e"; do
+    set -- $p; c "say DIAG $4"; c "execute positioned $(($1)).5 $(($2-60)).5 $(($3)).5 in_sub_level @e run data get block ~ ~ ~" 0.3
+    c "execute positioned $(($1)).5 $(($2-60)).5 $(($3)).5 in_sub_level @e run execute if block ~ ~ ~ minecraft:air run say VIDE" 0.3
+  done
+}
 c "gamerule doDaylightCycle false"; c "gamerule doMobSpawning false"
 c "forceload add -200 -200 64 64" 5
 # pose et assemblage dans le meme tick (l'eolienne ne doit pas s'assembler au sol avant)
@@ -36,6 +42,7 @@ for t in $(seq 1 75); do
   [ "$t" = 30 ] && [[ "$SC" == *d* ]] && { c "sable physics rotation @e add axis 1 0 0 20 global" 0.2; mark "PERTURBATION"; }
   [ "$t" = 35 ] && [[ "$SC" == *p* ]] && { tx 4 lime 15; mark "MOTEUR"; }
   [ "$t" = 55 ] && [[ "$SC" == *v* ]] && { tx 8 blue 15; mark "VIRAGE_GAUCHE"; }
+  [ "$t" = 10 ] || [ "$t" = 45 ] && diag
   c "sable info @e" 1
 done
 mark "FIN"
@@ -43,4 +50,4 @@ c "stop" 5
 wait $PID || true
 python3 ../ci/base_report.py out.log
 echo "----- BRUT -----"
-grep -E "=====|Found|Position|Orientation|Velocity|Mass|Assembled|Couldn|Exception|overstress|Overstress" out.log | sed "s/^.*\]: //" | head -60
+grep -E "DIAG|VIDE|has the following|=====|Found|Position|Orientation|Velocity|Mass|Assembled|Couldn|Exception|overstress|Overstress" out.log | sed "s/^.*\]: //" | grep -v "Found\|Position\|Orientation\|Velocity\|Mass" | head -80
