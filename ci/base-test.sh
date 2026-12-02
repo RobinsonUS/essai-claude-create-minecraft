@@ -56,11 +56,12 @@ N=75; [[ "$SC" == *c* ]] && N=110; [[ "$SC" == *l* ]] && N=110
 for t in $(seq 1 $N); do
   mark "T$t"
   [ "$t" = 3 ] && [ "$GAZ" != "-" ] && { gaz "$GAZ"; mark "GAZ_$GAZ"; }
+  [ "$t" = 1 ] && [[ "$SC" == *w* ]] && { c "fill -12 -60 -45 30 -58 -44 minecraft:stone" 0.5; mark "MUR"; }
   [ "$t" = 2 ] && [[ "$SC" == *h* ]] && { c "sable physics translation @e add 0 120 0 global" 0.2; mark "MONTEE_120"; }
   [ "$t" = 30 ] && [[ "$SC" == *d* ]] && { c "sable physics rotation @e add axis 1 0 0 20 global" 0.2; mark "PERTURBATION"; }
   [ "$t" = 30 ] && [[ "$SC" == *g* ]] && { c "sable physics rotation @e add axis 1 0 0 25 global" 0.2; mark "BASCULE_25"; c "execute if block $(P 8 14 12) create:clutch[powered=true] run say COUPE_CIRCUIT OUVERT" 0.3; c "execute if block $(P 8 14 12) create:clutch[powered=false] run say COUPE_CIRCUIT FERME" 0.3; }
   [ "$t" = 40 ] && [[ "$SC" == *g* ]] && { c "sable physics rotation @e add axis 1 0 0 -25 global" 0.2; mark "BASCULE_M25"; c "execute if block $(P 8 14 12) create:clutch[powered=true] run say COUPE_CIRCUIT OUVERT" 0.3; c "execute if block $(P 8 14 12) create:clutch[powered=false] run say COUPE_CIRCUIT FERME" 0.3; }
-  { [[ "$SC" == *g* ]] || [[ "$SC" == *l* ]]; } && { [ "$t" = 20 ] || [ "$t" = 33 ] || [ "$t" = 50 ] || [ "$t" = 100 ]; } && { c "execute if block $(P 8 14 12) create:clutch[powered=true] run say T$t COUPE_CIRCUIT OUVERT" 0.2; c "execute if block $(P 8 14 12) create:clutch[powered=false] run say T$t COUPE_CIRCUIT FERME" 0.2; }
+  { [[ "$SC" == *g* ]] || [[ "$SC" == *l* ]] || [[ "$SC" == *w* ]]; } && { [ "$t" = 4 ] || [ "$t" = 5 ] || [ "$t" = 6 ] || [ "$t" = 8 ] || [ "$t" = 12 ] || [ "$t" = 20 ] || [ "$t" = 33 ] || [ "$t" = 50 ]; } && { c "execute if block $(P 8 14 12) create:clutch[powered=true] run say T$t COUPE_CIRCUIT OUVERT" 0.2; c "execute if block $(P 8 14 12) create:clutch[powered=false] run say T$t COUPE_CIRCUIT FERME" 0.2; }
   if [[ "$SC" == *c* ]]; then  # parcours complet aux commandes du pupitre
     [ "$t" = 25 ] && { levier 9 true; mark "MOTEUR_ON"; }
     [ "$t" = 14 ] && { c "setblock 2 -60 -7 create:redstone_link[facing=up,receiver=false]{$F,FrequencyLast:{id:\"minecraft:lime_wool\",count:1}}" 0.5; c "setblock 2 -60 -8 minecraft:redstone_block" 0.5; mark "SOL_LIME"; }

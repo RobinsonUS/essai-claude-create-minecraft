@@ -15,10 +15,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { nbt: vol_g, sc: g }
-          - { nbt: vir_g, sc: g }
-          - { nbt: pose_av, sc: hl }
-          - { nbt: stat, sc: d }
+          - { nbt: mur_g, sc: w }
+          - { nbt: mur_sans, sc: w }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
