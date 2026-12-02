@@ -15,14 +15,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { nbt: s_k9, sc: d }
-          - { nbt: s_k12, sc: d }
-          - { nbt: av_h10, sc: '' }
-          - { nbt: av_h7, sc: '' }
-          - { nbt: ar_h10, sc: '' }
-          - { nbt: vir, sc: '' }
-          - { nbt: pose_t0, sc: h }
-          - { nbt: pose_t3_av, sc: h }
+          - { nbt: stat, sc: d }
+          - { nbt: decol_av, sc: '' }
+          - { nbt: decol_ar, sc: '' }
+          - { nbt: pose_av, sc: h }
+          - { nbt: pose_vir, sc: h }
+          - { nbt: pose_ar, sc: h }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
