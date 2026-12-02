@@ -49,8 +49,7 @@ c "gamerule doDaylightCycle false"; c "gamerule doMobSpawning false"
 c "forceload add -200 -200 64 64" 5
 # pose et assemblage dans le meme tick (l'eolienne ne doit pas s'assembler au sol avant)
 # comme en jeu : on pose, on attend, puis on assemble (le moteur physique demonte et remonte l'eolienne)
-c "place template minecraft:base 0 -60 0" 3
-c "sable assemble area -1 -60 -1 18 -41 20" 5
+printf 'place template minecraft:base 0 -60 0\nsable assemble area -1 -60 -1 18 -41 20\n' >&3; sleep 5
 mark "ASSEMBLE"
 c "place template minecraft:base 40 -60 0" 3
 c "say TEMOIN recepteur"; c "data get block 46 -59 6" 0.5
@@ -62,6 +61,7 @@ N=75; [[ "$SC" == *c* ]] && N=110
 for t in $(seq 1 $N); do
   mark "T$t"
   [ "$t" = 3 ] && [ "$GAZ" != "-" ] && { gaz "$GAZ"; mark "GAZ_$GAZ"; }
+  [ "$t" = 2 ] && [[ "$SC" == *h* ]] && { c "sable physics translation @e add 0 120 0 global" 0.2; mark "MONTEE_120"; }
   [ "$t" = 30 ] && [[ "$SC" == *d* ]] && { c "sable physics rotation @e add axis 1 0 0 20 global" 0.2; mark "PERTURBATION"; }
   if [[ "$SC" == *c* ]]; then  # parcours complet aux commandes du pupitre
     [ "$t" = 25 ] && { levier 9 true; mark "MOTEUR_ON"; }
