@@ -25,14 +25,18 @@ tx() { # emetteur au sol pour une couleur, alimente par un bloc de redstone ou u
   c "setblock $x -60 -7 create:redstone_link[facing=up,receiver=false]{$F,FrequencyLast:{id:\"minecraft:${col}_wool\",count:1}}" 0.5
 }
 diag() { # lit l'etat de quelques blocs dans le sous-niveau (coordonnees du modele, base posee en 0 -60 0)
-  for p in "5 1 4 bruleur" "8 2 2 manette" "8 16 8 eolienne" "8 2 13 rsc" "8 2 11 embrayage" "4 3 17 helice_o" "12 3 17 helice_e"; do
+  for p in "5 1 4 bruleur" "8 2 2 manette" "8 2 1 emetteur_gaz" "6 1 4 recepteur_gaz" "9 2 1 emetteur_moteur" "10 1 11 recepteur_moteur" "8 16 8 eolienne" "8 2 13 rsc" "8 2 11 embrayage" "4 3 17 helice_o" "12 3 17 helice_e"; do
     set -- $p; c "say DIAG $4"; c "data get block $(P $1 $2 $3)" 0.3
   done
+  c "execute if block $(P 8 1 11) minecraft:redstone_wall_torch[lit=false] run say TORCHE_ETEINTE" 0.3
 }
 # le sous-niveau vit dans le "plotyard" : coordonnees reelles = modele + decalage (premier sous-niveau d'un monde neuf)
 P() { echo "$(($1+20481033)) $(($2+128)) $(($3+20481033))"; }
-levier() { c "setblock $(P $1 2 2) minecraft:lever[face=floor,facing=south,powered=$2]" 0.3; }
-gaz() { c "setblock $(P 8 2 2) minecraft:air" 0.1; c "setblock $(P 8 2 2) simulated:throttle_lever[face=floor,facing=south]{State:$1}" 0.3; }
+# re-pose l'emetteur du pupitre pour qu'il relise son levier (setblock pose le bloc avant de lui donner ses donnees)
+COL=([6]=blue [7]=red [8]=orange [9]=lime [10]=yellow)
+repose() { c "setblock $(P $1 2 1) minecraft:air" 0.1; c "setblock $(P $1 2 1) create:redstone_link[facing=up,receiver=false]{$F,FrequencyLast:{id:\"minecraft:${COL[$1]}_wool\",count:1}}" 0.3; }
+levier() { c "setblock $(P $1 2 2) minecraft:lever[face=floor,facing=south,powered=$2]" 0.3; repose $1; }
+gaz() { c "setblock $(P 8 2 2) minecraft:air" 0.1; c "setblock $(P 8 2 2) simulated:throttle_lever[face=floor,facing=south]{State:$1}" 0.3; repose 8; }
 c "gamerule doDaylightCycle false"; c "gamerule doMobSpawning false"
 c "forceload add -200 -200 64 64" 5
 # pose et assemblage dans le meme tick (l'eolienne ne doit pas s'assembler au sol avant)
@@ -54,4 +58,4 @@ c "stop" 5
 wait $PID || true
 python3 ../ci/base_report.py out.log
 echo "----- BRUT -----"
-grep -E "DIAG|VIDE|LINK|has the following|=====|Found|Position|Orientation|Velocity|Mass|Assembled|Couldn|Exception|overstress|Overstress" out.log | sed "s/^.*\]: //" | grep -v "Found\|Position\|Orientation\|Velocity\|Mass" | head -80
+grep -E "DIAG|TORCHE|has the following|=====|Found|Position|Orientation|Velocity|Mass|Assembled|Couldn|Exception|overstress|Overstress" out.log | sed "s/^.*\]: //" | grep -v "Found\|Position\|Orientation\|Velocity\|Mass" | head -80
