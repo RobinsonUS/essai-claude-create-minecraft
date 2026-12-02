@@ -58,7 +58,7 @@ def build(throttle=0, sv_w=0, sv_e=1, burner=150, on=(), test_engine=False):
     put((9, 1, 11), 'create:andesite_casing')
     link((10, 1, 11), 'east', 'lime')
     put((8, 2, 12), 'create:shaft', {'axis': 'z'})
-    put((8, 2, 13), 'create:rotation_speed_controller', {'horizontal_axis': 'z'}, {'id': 'create:rotation_speed_controller', 'ScrollValue': 128})
+    put((8, 2, 13), 'create:rotation_speed_controller', {'axis': 'z'}, {'id': 'create:rotation_speed_controller', 'ScrollValue': 128})
     put((8, 3, 13), 'create:large_cogwheel', {'axis': 'x'})
     for x in list(range(5, 8)) + list(range(9, 12)):
         put((x, 3, 13), 'create:shaft', {'axis': 'x'})
