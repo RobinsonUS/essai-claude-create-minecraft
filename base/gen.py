@@ -73,11 +73,14 @@ def build(throttle=0, sv_w=0, sv_e=1, burner=150, on=(), test_engine=False, rpm=
     for x, side, col, sv, fac in ((4, 'west', 'blue', sv_w, 'west'), (12, 'east', 'yellow', sv_e, 'east')):
         # renvoi vers le haut : les helices poussent a mi-hauteur du ballon (pas de cabrage en vol)
         put((x, 3, 13), 'create:gearbox', {'axis': 'z'})
-        for y in range(4, H):
-            put((x, y, 13), 'create:shaft', {'axis': 'y'})
+        for y in (range(4, H) if H > 3 else range(H + 1, 3)):
+            put((x, y, 13), 'create:shaft', {'axis': 'y'}, None, replace=True)  # peut traverser le plancher
         put((x, H, 13), 'create:gearbox', {'axis': 'x'})
         put((x, H, 14), 'create:shaft', {'axis': 'z'})
-        put((x, H, 15), 'aeronautics:white_envelope_encased_shaft', {'axis': 'z'}, None, replace=True)
+        if H >= 5:
+            put((x, H, 15), 'aeronautics:white_envelope_encased_shaft', {'axis': 'z'}, None, replace=True)
+        else:
+            put((x, H, 15), 'create:shaft', {'axis': 'z'})
         put((x, H, 16), 'create:clutch', {'axis': 'z', 'powered': 'false'})        # virage : coupe une helice
         link((x - 1 if side == 'west' else x + 1, H, 16), fac, col)
         put((x, H, 17), 'aeronautics:propeller_bearing', {'facing': 'south'}, {'id': 'aeronautics:propeller_bearing', 'ScrollValue': sv})
