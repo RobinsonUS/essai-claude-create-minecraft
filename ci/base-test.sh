@@ -57,6 +57,8 @@ for t in $(seq 1 $N); do
   mark "T$t"
   [ "$t" = 3 ] && [ "$GAZ" != "-" ] && { gaz "$GAZ"; mark "GAZ_$GAZ"; }
   [ "$t" = 1 ] && [[ "$SC" == *w* ]] && { c "fill -12 -60 -45 30 -58 -44 minecraft:stone" 0.5; mark "MUR"; }
+  [ "$t" = 1 ] && [[ "$SC" == *n* ]] && { c "fill -12 -60 -4 30 -58 -3 minecraft:stone" 0.5; mark "MUR_PROCHE"; }
+  [ "$t" = 3 ] && [[ "$SC" == *i* ]] && { c "sable physics impulse @e linear 0 0 -${IMP:-2000} global" 0.2; mark "POUSSEE_${IMP:-2000}"; }
   [ "$t" = 2 ] && [[ "$SC" == *h* ]] && { c "sable physics translation @e add 0 120 0 global" 0.2; mark "MONTEE_120"; }
   [ "$t" = 30 ] && [[ "$SC" == *d* ]] && { c "sable physics rotation @e add axis 1 0 0 20 global" 0.2; mark "PERTURBATION"; }
   [ "$t" = 30 ] && [[ "$SC" == *g* ]] && { c "sable physics rotation @e add axis 1 0 0 25 global" 0.2; mark "BASCULE_25"; c "execute if block $(P 8 14 12) create:clutch[powered=true] run say COUPE_CIRCUIT OUVERT" 0.3; c "execute if block $(P 8 14 12) create:clutch[powered=false] run say COUPE_CIRCUIT FERME" 0.3; }
