@@ -15,8 +15,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { nbt: choc, sc: ni, imp: 8000 }
-          - { nbt: choc, sc: ni, imp: 6000 }
+          - { nbt: stat, sc: d, imp: 0 }
+          - { nbt: vol, sc: '', imp: 0 }
+          - { nbt: pose_t0, sc: h, imp: 0 }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
