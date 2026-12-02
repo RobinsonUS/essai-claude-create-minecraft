@@ -25,7 +25,7 @@ tx() { # emetteur au sol pour une couleur, alimente par un bloc de redstone ou u
   c "setblock $x -60 -7 create:redstone_link[facing=up,receiver=false]{$F,FrequencyLast:{id:\"minecraft:${col}_wool\",count:1}}" 0.5
 }
 diag() { # lit l'etat de quelques blocs dans le sous-niveau (coordonnees du modele, base posee en 0 -60 0)
-  for p in "5 1 4 bruleur" "8 2 2 manette" "8 2 1 emetteur_gaz" "6 1 4 recepteur_gaz" "9 2 1 emetteur_moteur" "10 1 11 recepteur_moteur" "8 16 8 eolienne" "8 2 13 rsc" "8 2 11 embrayage" "4 3 17 helice_o" "12 3 17 helice_e"; do
+  for p in "5 1 4 bruleur" "8 2 2 manette"  "8 16 8 eolienne" "8 2 13 rsc" "8 2 11 embrayage" "4 3 17 helice_o" "12 3 17 helice_e"; do
     set -- $p; c "say DIAG $4"; c "data get block $(P $1 $2 $3)" 0.3
   done
   c "execute if block $(P 8 1 11) minecraft:redstone_wall_torch[lit=false] run say TORCHE_ETEINTE" 0.3
@@ -45,7 +45,7 @@ mark "ASSEMBLE"
 c "sable forceload add @e" 1
 for t in $(seq 1 75); do
   mark "T$t"
-  [ "$t" = 3 ] && { gaz "$GAZ"; mark "GAZ_$GAZ"; }
+  [ "$t" = 3 ] && [ "$GAZ" != "-" ] && { gaz "$GAZ"; mark "GAZ_$GAZ"; }
   [ "$t" = 30 ] && [[ "$SC" == *d* ]] && { c "sable physics rotation @e add axis 1 0 0 20 global" 0.2; mark "PERTURBATION"; }
   [ "$t" = 35 ] && [[ "$SC" == *p* ]] && { levier 9 true; mark "MOTEUR"; }
   [ "$t" = 55 ] && [[ "$SC" == *v* ]] && { levier 6 true; mark "VIRAGE_GAUCHE"; }

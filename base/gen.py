@@ -13,7 +13,7 @@ def link(p, facing, color, receiver=True):
         {'id': 'create:redstone_link', 'FrequencyFirst': {'id': FREQ1, 'count': 1},
          'FrequencyLast': {'id': 'minecraft:%s_wool' % color, 'count': 1}, 'Transmitter': not receiver})
 
-def build(throttle=0, sv_w=0, sv_e=1, burner=500):
+def build(throttle=0, sv_w=0, sv_e=1, burner=250, on=()):
     blocks.clear()
     # pont
     for x in range(W):
@@ -91,7 +91,7 @@ def build(throttle=0, sv_w=0, sv_e=1, burner=500):
             put((x, 2, 2), 'simulated:throttle_lever', {'face': 'floor', 'facing': 'south', 'inverted': 'false'},
                 {'id': 'simulated:throttle_lever', 'State': throttle})
         else:
-            put((x, 2, 2), 'minecraft:lever', {'face': 'floor', 'facing': 'south', 'powered': 'false'})
+            put((x, 2, 2), 'minecraft:lever', {'face': 'floor', 'facing': 'south', 'powered': 'true' if x in on else 'false'})
         l1, l2 = labels[x].split('|')
         msgs = [json.dumps({'text': t}) for t in ('', l1, l2, '')]
         put((x, 1, 3), 'minecraft:spruce_wall_sign', {'facing': 'south', 'waterlogged': 'false'},
@@ -135,7 +135,7 @@ def save(blocks, out):
 if __name__ == '__main__':
     import argparse
     a = argparse.ArgumentParser(); a.add_argument('out'); a.add_argument('--throttle', type=int, default=0)
-    a.add_argument('--sv', default='01'); a.add_argument('--burner', type=int, default=250)
+    a.add_argument('--sv', default='01'); a.add_argument('--on', default=''); a.add_argument('--burner', type=int, default=250)
     o = a.parse_args()
-    b = build(o.throttle, int(o.sv[0]), int(o.sv[1]), o.burner)
+    b = build(o.throttle, int(o.sv[0]), int(o.sv[1]), o.burner, tuple(int(v) for v in o.on.split(',') if v))
     print(o.out, save(b, o.out), len(b), 'blocs')
