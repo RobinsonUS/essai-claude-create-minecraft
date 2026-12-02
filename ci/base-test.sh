@@ -58,13 +58,16 @@ for t in $(seq 1 $N); do
   [ "$t" = 30 ] && [[ "$SC" == *d* ]] && { c "sable physics rotation @e add axis 1 0 0 20 global" 0.2; mark "PERTURBATION"; }
   if [[ "$SC" == *c* ]]; then  # parcours complet aux commandes du pupitre
     [ "$t" = 25 ] && { levier 9 true; mark "MOTEUR_ON"; }
+    [ "$t" = 14 ] && { c "setblock 2 -60 -7 create:redstone_link[facing=up,receiver=false]{$F,FrequencyLast:{id:\"minecraft:lime_wool\",count:1}}" 0.5; c "setblock 2 -60 -8 minecraft:redstone_block" 0.5; mark "SOL_LIME"; }
+    [ "$t" = 16 ] && diag
+    [ "$t" = 18 ] && { c "setblock 2 -60 -8 minecraft:air" 0.5; mark "SOL_LIME_OFF"; }
     [ "$t" = 45 ] && { levier 6 true; mark "VIRAGE_GAUCHE"; }
     [ "$t" = 52 ] && { levier 6 false; mark "TOUT_DROIT"; }
     [ "$t" = 60 ] && { levier 7 true; mark "MARCHE_ARRIERE"; }
     [ "$t" = 70 ] && { levier 7 false; levier 9 false; mark "MOTEUR_OFF"; }
     [ "$t" = 75 ] && { gaz 2; mark "DESCENTE_GAZ_2"; }
   fi
-  { [ "$t" = 10 ] || [ "$t" = 40 ]; } && diag
+  { [ "$t" = 10 ] || [ "$t" = 30 ]; } && diag
   c "sable info @e" 1
 done
 mark "FIN"
