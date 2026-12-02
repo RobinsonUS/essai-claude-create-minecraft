@@ -4,8 +4,8 @@ import nbtlib, json, sys
 from nbtlib import Compound, String, Int, List, Byte, Float
 W = 17  # pont 17x17
 blocks = {}
-def put(p, name, props=None, nbt=None):
-    assert p not in blocks, (p, name, blocks[p][0])
+def put(p, name, props=None, nbt=None, replace=False):
+    assert replace or p not in blocks, (p, name, blocks[p][0])
     blocks[p] = (name, props or {}, nbt)
 FREQ1 = 'minecraft:feather'
 def link(p, facing, color, receiver=True):
@@ -13,7 +13,7 @@ def link(p, facing, color, receiver=True):
         {'id': 'create:redstone_link', 'FrequencyFirst': {'id': FREQ1, 'count': 1},
          'FrequencyLast': {'id': 'minecraft:%s_wool' % color, 'count': 1}, 'Transmitter': not receiver})
 
-def build(throttle=0, sv_w=0, sv_e=1, burner=150, on=(), test_engine=False):
+def build(throttle=0, sv_w=0, sv_e=1, burner=150, on=(), test_engine=False, rpm=80):
     blocks.clear()
     # pont
     for x in range(W):
@@ -39,10 +39,10 @@ def build(throttle=0, sv_w=0, sv_e=1, burner=150, on=(), test_engine=False):
                         put((x, y, z), 'aeronautics:white_envelope_encased_shaft', {'axis': 'y'})
                     else:
                         put((x, y, z), 'aeronautics:white_envelope')
-    # eolienne sur le toit : roulement + moyeu + disque de 80 voiles 9x9
+    # eolienne sur le toit : roulement + moyeu + disque de 168 voiles 13x13 (16 tr/min, 8192 UC)
     put((8, 16, 8), 'create:windmill_bearing', {'facing': 'up'}, {'id': 'create:windmill_bearing', 'QueueAssembly': True})
-    for x in range(4, 13):
-        for z in range(4, 13):
+    for x in range(2, 15):
+        for z in range(2, 15):
             if (x, z) == (8, 8): put((8, 17, 8), 'minecraft:spruce_planks')
             else: put((x, 17, z), 'create:white_sail', {'facing': 'up'})
     # arbre vertical dans le ballon jusqu'au pont
@@ -58,23 +58,27 @@ def build(throttle=0, sv_w=0, sv_e=1, burner=150, on=(), test_engine=False):
     put((9, 1, 11), 'create:andesite_casing')
     link((10, 1, 11), 'east', 'lime')
     put((8, 2, 12), 'create:shaft', {'axis': 'z'})
-    put((8, 2, 13), 'create:rotation_speed_controller', {'axis': 'z'}, {'id': 'create:rotation_speed_controller', 'ScrollValue': 128})
+    put((8, 2, 13), 'create:rotation_speed_controller', {'axis': 'z'}, {'id': 'create:rotation_speed_controller', 'ScrollValue': rpm})
     put((8, 3, 13), 'create:large_cogwheel', {'axis': 'x'})
     for x in list(range(5, 8)) + list(range(9, 12)):
         put((x, 3, 13), 'create:shaft', {'axis': 'x'})
     for x, side, col, sv, fac in ((4, 'west', 'blue', sv_w, 'west'), (12, 'east', 'yellow', sv_e, 'east')):
-        put((x, 3, 13), 'create:gearbox', {'axis': 'y'})
-        put((x, 3, 14), 'create:shaft', {'axis': 'z'})
-        put((x, 3, 15), 'create:clutch', {'axis': 'z', 'powered': 'false'})        # virage : coupe une helice
-        link((x - 1 if side == 'west' else x + 1, 3, 15), fac, col)
-        put((x, 3, 16), 'create:shaft', {'axis': 'z'})
-        put((x, 3, 17), 'aeronautics:propeller_bearing', {'facing': 'south'}, {'id': 'aeronautics:propeller_bearing', 'ScrollValue': sv})
-        put((x, 3, 18), 'minecraft:%s_wool' % ('blue' if side == 'west' else 'yellow'))
-        for d in (1, 2):
-            put((x, 3 - d, 18), 'create:white_sail', {'facing': 'east'})
-            put((x, 3 + d, 18), 'create:white_sail', {'facing': 'west'})
-            put((x - d, 3, 18), 'create:white_sail', {'facing': 'down'})
-            put((x + d, 3, 18), 'create:white_sail', {'facing': 'up'})
+        # renvoi vers le haut : les helices poussent a mi-hauteur du ballon (pas de cabrage en vol)
+        put((x, 3, 13), 'create:gearbox', {'axis': 'z'})
+        for y in range(4, 9):
+            put((x, y, 13), 'create:shaft', {'axis': 'y'})
+        put((x, 9, 13), 'create:gearbox', {'axis': 'x'})
+        put((x, 9, 14), 'create:shaft', {'axis': 'z'})
+        put((x, 9, 15), 'aeronautics:white_envelope_encased_shaft', {'axis': 'z'}, None, replace=True)
+        put((x, 9, 16), 'create:clutch', {'axis': 'z', 'powered': 'false'})        # virage : coupe une helice
+        link((x - 1 if side == 'west' else x + 1, 9, 16), fac, col)
+        put((x, 9, 17), 'aeronautics:propeller_bearing', {'facing': 'south'}, {'id': 'aeronautics:propeller_bearing', 'ScrollValue': sv})
+        for dx in range(-2, 3):
+            for dy in range(-2, 3):
+                if dx == 0 and dy == 0:
+                    put((x, 9, 18), 'minecraft:%s_wool' % ('blue' if side == 'west' else 'yellow'))
+                else:
+                    put((x + dx, 9 + dy, 18), 'create:white_sail', {'facing': 'south'})
     # bruleurs (4) + recepteurs de la manette des gaz
     for bx, bz in ((5, 4), (11, 4), (5, 7), (11, 7)):
         put((bx, 1, bz), 'aeronautics:adjustable_burner', {'powered': 'false', 'variant': 'fire'},
@@ -136,7 +140,7 @@ def save(blocks, out):
 if __name__ == '__main__':
     import argparse
     a = argparse.ArgumentParser(); a.add_argument('out'); a.add_argument('--throttle', type=int, default=0)
-    a.add_argument('--sv', default='01'); a.add_argument('--on', default=''); a.add_argument('--test-engine', action='store_true'); a.add_argument('--burner', type=int, default=150)
+    a.add_argument('--sv', default='10'); a.add_argument('--rpm', type=int, default=80); a.add_argument('--on', default=''); a.add_argument('--test-engine', action='store_true'); a.add_argument('--burner', type=int, default=150)
     o = a.parse_args()
-    b = build(o.throttle, int(o.sv[0]), int(o.sv[1]), o.burner, tuple(int(v) for v in o.on.split(',') if v), o.test_engine)
+    b = build(o.throttle, int(o.sv[0]), int(o.sv[1]), o.burner, tuple(int(v) for v in o.on.split(',') if v), o.test_engine, o.rpm)
     print(o.out, save(b, o.out), len(b), 'blocs')
