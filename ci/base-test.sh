@@ -44,7 +44,7 @@ P() { echo "$(($1+20481033)) $(($2+128)) $(($3+20481033))"; }
 # setblock donne ses donnees au bloc APRES l'avoir pose : on "touche" l'emetteur ensuite pour qu'il relise son levier
 pousse() { c "setblock $(P $1 3 1) minecraft:glass" 0.1; c "setblock $(P $1 3 1) minecraft:air" 0.3; }
 levier() { c "setblock $(P $1 2 2) minecraft:lever[face=floor,facing=south,powered=$2]" 0.2; pousse $1; }
-gaz() { c "setblock $(P 8 2 2) simulated:throttle_lever[face=floor,facing=south]{State:$1}" 0.2; pousse 8; }
+gaz() { c "setblock $(P 8 2 2) minecraft:air" 0.1; c "setblock $(P 8 2 2) simulated:throttle_lever[face=floor,facing=south]{State:$1}" 0.2; pousse 8; }
 c "gamerule doDaylightCycle false"; c "gamerule doMobSpawning false"
 c "forceload add -200 -200 64 64" 5
 # pose et assemblage dans le meme tick (l'eolienne ne doit pas s'assembler au sol avant)
@@ -72,4 +72,4 @@ c "stop" 5
 wait $PID || true
 python3 ../ci/base_report.py out.log
 echo "----- BRUT -----"
-grep -E "ETAT|DIAG|TORCHE|has the following|=====|Found|Position|Orientation|Velocity|Mass|Assembled|Couldn|Exception|overstress|Overstress" out.log | sed "s/^.*\]: //" | grep -v "Found\|Position\|Orientation\|Velocity\|Mass" | head -80
+grep -E "ETAT|DIAG|TORCHE|has the following|=====|Found|Position|Orientation|Velocity|Mass|Assembled|Couldn|Exception|overstress|Overstress" out.log | sed "s/^.*\]: //" | grep -v "Found\|Position\|Orientation\|Velocity\|Mass" | head -200
