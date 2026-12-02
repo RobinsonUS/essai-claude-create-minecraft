@@ -70,7 +70,7 @@ for t in $(seq 1 $N); do
     [ "$t" = 75 ] && { gaz 2; mark "DESCENTE_GAZ_2"; }
   fi
   { [ "$t" = 10 ] || [ "$t" = 30 ]; } && diag
-  if [ -n "${SENSOR:-}" ] && { [ "$t" = 2 ] || [ "$t" = 12 ] || [ "$t" = 25 ]; }; then  # SENSOR="x z y_min y_max" (coordonnees du modele)
+  if [ -n "${SENSOR:-}" ] && { [ "$t" = 1 ] || [ "$t" = 3 ] || [ "$t" = 6 ] || [ "$t" = 12 ] || [ "$t" = 25 ]; }; then  # SENSOR="x z y_min y_max" (coordonnees du modele)
     set -- $SENSOR
     for yy in $(seq $3 $4); do
       c "execute if block $(P $1 $yy $2) simulated:optical_sensor[powered=true] run say CAPTEUR y=$yy ALLUME" 0.05
@@ -78,7 +78,8 @@ for t in $(seq 1 $N); do
       c "execute if block $(P $1 $yy $2) create:clutch[powered=true] run say EMBRAYAGE y=$yy ALIMENTE" 0.05
       c "execute if block $(P $1 $yy $2) create:clutch[powered=false] run say EMBRAYAGE y=$yy LIBRE" 0.05
     done
-    c "execute if block $(P $(($1+1)) 14 $2) create:clutch run say EMBR14" 0.05
+    c "execute if block $(P 9 0 11) simulated:optical_sensor[powered=true] run say CAPTEUR_BAS ALLUME" 0.05
+    c "execute if block $(P 9 0 11) simulated:optical_sensor[powered=false] run say CAPTEUR_BAS ETEINT" 0.05
   fi
   c "sable info @e" 1
 done
