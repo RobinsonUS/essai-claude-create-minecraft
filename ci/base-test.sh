@@ -70,6 +70,16 @@ for t in $(seq 1 $N); do
     [ "$t" = 75 ] && { gaz 2; mark "DESCENTE_GAZ_2"; }
   fi
   { [ "$t" = 10 ] || [ "$t" = 30 ]; } && diag
+  if [ -n "${SENSOR:-}" ] && { [ "$t" = 2 ] || [ "$t" = 12 ] || [ "$t" = 25 ]; }; then  # SENSOR="x z y_min y_max" (coordonnees du modele)
+    set -- $SENSOR
+    for yy in $(seq $3 $4); do
+      c "execute if block $(P $1 $yy $2) simulated:optical_sensor[powered=true] run say CAPTEUR y=$yy ALLUME" 0.05
+      c "execute if block $(P $1 $yy $2) simulated:optical_sensor[powered=false] run say CAPTEUR y=$yy ETEINT" 0.05
+      c "execute if block $(P $1 $yy $2) create:clutch[powered=true] run say EMBRAYAGE y=$yy ALIMENTE" 0.05
+      c "execute if block $(P $1 $yy $2) create:clutch[powered=false] run say EMBRAYAGE y=$yy LIBRE" 0.05
+    done
+    c "execute if block $(P $(($1+1)) 14 $2) create:clutch run say EMBR14" 0.05
+  fi
   c "sable info @e" 1
 done
 mark "FIN"
@@ -79,4 +89,4 @@ python3 ../ci/base_report.py out.log
 echo "----- TEMOIN -----"; grep -A1 "TEMOIN" out.log | cut -c1-500
 echo "----- BRUT T10-T12 -----"; sed -n "/===== T10 =====/,/===== T12 =====/p" out.log | grep -v "Position\|Orientation\|Velocity\|Mass\|Found" | cut -c1-400 | head -150
 echo "----- BRUT -----"
-grep -E "ETAT|DIAG|TORCHE|has the following|=====|Found|Position|Orientation|Velocity|Mass|Assembled|Couldn|Exception|overstress|Overstress" out.log | sed "s/^.*\]: //" | grep -v "Found\|Position\|Orientation\|Velocity\|Mass" | head -200
+grep -E "CAPTEUR|EMBRAYAGE|EMBR14|ETAT|DIAG|TORCHE|has the following|=====|Found|Position|Orientation|Velocity|Mass|Assembled|Couldn|Exception|overstress|Overstress" out.log | sed "s/^.*\]: //" | grep -v "Found\|Position\|Orientation\|Velocity\|Mass" | head -200
