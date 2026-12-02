@@ -49,7 +49,7 @@ c "gamerule doDaylightCycle false"; c "gamerule doMobSpawning false"
 c "forceload add -200 -200 64 64" 5
 # pose et assemblage dans le meme tick (l'eolienne ne doit pas s'assembler au sol avant)
 # comme en jeu : on pose, on attend, puis on assemble (le moteur physique demonte et remonte l'eolienne)
-printf 'place template minecraft:base 0 -60 0\nsable assemble area ${BOX:--1 -60 -1 18 -41 20}\n' >&3; sleep 5
+printf "place template minecraft:base 0 -60 0\nsable assemble area ${BOX:--1 -60 -1 18 -41 20}\n" >&3; sleep 5
 mark "ASSEMBLE"
 c "sable forceload add @e" 1
 N=75; [[ "$SC" == *c* ]] && N=110

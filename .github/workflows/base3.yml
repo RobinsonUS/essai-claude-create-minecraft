@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'base3/**'
+      - 'ci/base-test.sh'
       - '.github/workflows/base3.yml'
   workflow_dispatch:
 
