@@ -68,6 +68,11 @@ def build(throttle=0, sv='10', burner=300, on=(), test_engine=False, H=9, ballas
     if extra_sensor:  # essai : capteur dans le plancher du bas
         put((9, 0, 11), 'simulated:optical_sensor', {'facing': 'north', 'target': 'floor', 'powered': 'false'},
             {'id': 'simulated:optical_sensor'}, replace=True)
+    if ice:  # tapis sur la glace du bas pour ne pas glisser en marchant
+        for x in range(1, 16):
+            for z in range(1, 16):
+                if (x, 1, z) not in gen.blocks:
+                    put((x, 1, z), 'minecraft:gray_carpet')
     # liaisons des barrieres
     for (x, y, z), (n, pr, nbt) in list(gen.blocks.items()):
         if n.endswith('_fence'):
