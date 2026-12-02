@@ -135,7 +135,7 @@ def save(blocks, out):
 if __name__ == '__main__':
     import argparse
     a = argparse.ArgumentParser(); a.add_argument('out'); a.add_argument('--throttle', type=int, default=0)
-    a.add_argument('--sv', default='01'); a.add_argument('--burner', type=int, default=500)
+    a.add_argument('--sv', default='01'); a.add_argument('--burner', type=int, default=250)
     o = a.parse_args()
     b = build(o.throttle, int(o.sv[0]), int(o.sv[1]), o.burner)
     print(o.out, save(b, o.out), len(b), 'blocs')

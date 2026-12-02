@@ -25,13 +25,14 @@ tx() { # emetteur au sol pour une couleur, alimente par un bloc de redstone ou u
   c "setblock $x -60 -7 create:redstone_link[facing=up,receiver=false]{$F,FrequencyLast:{id:\"minecraft:${col}_wool\",count:1}}" 0.5
 }
 diag() { # lit l'etat de quelques blocs dans le sous-niveau (coordonnees du modele, base posee en 0 -60 0)
-  for p in "5 1 4 bruleur" "6 1 4 recepteur_gaz" "8 16 8 eolienne" "8 2 13 rsc" "8 2 11 embrayage" "4 3 17 helice_o" "12 3 17 helice_e"; do
-    set -- $p; c "say DIAG $4"; c "execute positioned $(($1)).5 $(($2-59)).5 $(($3)).5 in_sub_level @e run data get block ~ ~ ~" 0.3
-    c "execute positioned $(($1)).5 $(($2-59)).5 $(($3)).5 in_sub_level @e run execute if block ~ ~ ~ minecraft:air run say VIDE" 0.3
-    c "execute positioned $(($1)).5 $(($2-59)).5 $(($3)).5 in_sub_level @e run execute if block ~ ~ ~ create:redstone_link run say LINK" 0.3
+  for p in "5 1 4 bruleur" "8 2 2 manette" "8 16 8 eolienne" "8 2 13 rsc" "8 2 11 embrayage" "4 3 17 helice_o" "12 3 17 helice_e"; do
+    set -- $p; c "say DIAG $4"; c "data get block $(P $1 $2 $3)" 0.3
   done
-  c "say DIAG emetteur_sol"; c "data get block 0 -60 -7" 0.3
 }
+# le sous-niveau vit dans le "plotyard" : coordonnees reelles = modele + decalage (premier sous-niveau d'un monde neuf)
+P() { echo "$(($1+20481033)) $(($2+128)) $(($3+20481033))"; }
+levier() { c "setblock $(P $1 2 2) minecraft:lever[face=floor,facing=south,powered=$2]" 0.3; }
+gaz() { c "setblock $(P 8 2 2) minecraft:air" 0.1; c "setblock $(P 8 2 2) simulated:throttle_lever[face=floor,facing=south]{State:$1}" 0.3; }
 c "gamerule doDaylightCycle false"; c "gamerule doMobSpawning false"
 c "forceload add -200 -200 64 64" 5
 # pose et assemblage dans le meme tick (l'eolienne ne doit pas s'assembler au sol avant)
@@ -40,11 +41,12 @@ mark "ASSEMBLE"
 c "sable forceload add @e" 1
 for t in $(seq 1 75); do
   mark "T$t"
-  [ "$t" = 3 ] && { tx 0 orange "$GAZ"; mark "GAZ_$GAZ"; }
+  [ "$t" = 3 ] && { gaz "$GAZ"; mark "GAZ_$GAZ"; }
   [ "$t" = 30 ] && [[ "$SC" == *d* ]] && { c "sable physics rotation @e add axis 1 0 0 20 global" 0.2; mark "PERTURBATION"; }
-  [ "$t" = 35 ] && [[ "$SC" == *p* ]] && { tx 4 lime 15; mark "MOTEUR"; }
-  [ "$t" = 55 ] && [[ "$SC" == *v* ]] && { tx 8 blue 15; mark "VIRAGE_GAUCHE"; }
-  [ "$t" = 10 ] && diag
+  [ "$t" = 35 ] && [[ "$SC" == *p* ]] && { levier 9 true; mark "MOTEUR"; }
+  [ "$t" = 55 ] && [[ "$SC" == *v* ]] && { levier 6 true; mark "VIRAGE_GAUCHE"; }
+  [ "$t" = 65 ] && [[ "$SC" == *v* ]] && { levier 6 false; mark "TOUT_DROIT"; }
+  { [ "$t" = 10 ] || [ "$t" = 45 ]; } && diag
   c "sable info @e" 1
 done
 mark "FIN"
