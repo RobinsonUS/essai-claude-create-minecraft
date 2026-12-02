@@ -1,0 +1,66 @@
+# Base volante a 3 niveaux : 2 niveaux de vie sous le niveau de pilotage, ballon et eolienne au-dessus.
+# Le niveau de pilotage reprend la base testee (gen.py), montee de 12 blocs.
+import sys, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gen
+UP = 12
+PILIERS = [(1, 1), (15, 1), (1, 15), (15, 15), (1, 8), (15, 8), (8, 15)]
+
+def build(throttle=0, sv='10', burner=300, on=(), test_engine=False, H=10, ballast=0, queue=False, chests=True):
+    haut = gen.build(throttle, int(sv[0]), int(sv[1]), burner, on, test_engine, 80, H, True, 0, True, 0, queue)
+    b = {(x, y + UP, z): v for (x, y, z), v in haut.items()}
+    gen.blocks.clear(); gen.blocks.update(b)
+    put = gen.put
+    # garde-corps du haut : on ferme l'ouverture d'entree
+    for x in (7, 8, 9):
+        put((x, UP + 1, 16), 'minecraft:spruce_fence', {})
+    # planchers des niveaux 0 et 1, piliers, garde-corps
+    for y in (0, 6):
+        for x in range(17):
+            for z in range(17):
+                put((x, y, z), 'minecraft:spruce_planks')
+        for x in range(17):
+            for z in range(17):
+                if x in (0, 16) or z in (0, 16):
+                    if y == 0 and z == 16 and 7 <= x <= 9: continue  # entree au sol
+                    put((x, y + 1, z), 'minecraft:spruce_fence', {})
+    for (x, z) in PILIERS:
+        for y in list(range(1, 6)) + list(range(7, 12)):
+            put((x, y, z), 'minecraft:spruce_log', {'axis': 'y'})
+    # echelle (arriere, au centre) : trous dans les planchers 6 et 12
+    for y in range(1, 13):
+        if (8, y, 14) in gen.blocks: del gen.blocks[(8, y, 14)]
+        put((8, y, 14), 'minecraft:ladder', {'facing': 'north', 'waterlogged': 'false'})
+    # lest : blocs de fer dans le plancher du bas, a l'avant
+    order = sorted(range(17), key=lambda x: abs(x - 8))
+    spots = [(x, 0, z) for z in (0, 1, 2) for x in order]
+    for p in spots[:ballast]:
+        put(p, 'minecraft:iron_block', replace=True)
+    # atelier au niveau 0 : 2 hauts fourneaux, table de craft, coffres doubles le long des cotes
+    put((6, 1, 2), 'minecraft:blast_furnace', {'facing': 'south', 'lit': 'false'})
+    put((10, 1, 2), 'minecraft:blast_furnace', {'facing': 'south', 'lit': 'false'})
+    put((8, 1, 2), 'minecraft:crafting_table')
+    if chests:
+        for x, fac in ((2, 'east'), (14, 'west')):
+            for y in (1, 2):
+                for z in range(4, 12):
+                    left = (z % 2 == 0) if fac == 'east' else (z % 2 == 1)
+                    put((x, y, z), 'minecraft:chest', {'facing': fac, 'type': 'left' if left else 'right', 'waterlogged': 'false'})
+    # liaisons des barrieres
+    for (x, y, z), (n, pr, nbt) in list(gen.blocks.items()):
+        if n.endswith('_fence'):
+            for d, (dx, dz) in {'north': (0, -1), 'south': (0, 1), 'east': (1, 0), 'west': (-1, 0)}.items():
+                nb = gen.blocks.get((x + dx, y, z + dz))
+                pr[d] = 'true' if nb and (nb[0].endswith('_fence') or nb[0].endswith('_log')) else 'false'
+            pr['waterlogged'] = 'false'
+    return gen.blocks
+
+if __name__ == '__main__':
+    import argparse
+    a = argparse.ArgumentParser(); a.add_argument('out'); a.add_argument('--throttle', type=int, default=0)
+    a.add_argument('--sv', default='10'); a.add_argument('--burner', type=int, default=300); a.add_argument('--on', default='')
+    a.add_argument('--test-engine', action='store_true'); a.add_argument('--h', type=int, default=10)
+    a.add_argument('--ballast', type=int, default=0); a.add_argument('--queue', action='store_true')
+    o = a.parse_args()
+    b = build(o.throttle, o.sv, o.burner, tuple(int(v) for v in o.on.split(',') if v), o.test_engine, o.h, o.ballast, o.queue)
+    print(o.out, gen.save(b, o.out), len(b), 'blocs')
