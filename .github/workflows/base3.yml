@@ -15,12 +15,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { nbt: sol0_h4, sc: '' }
-          - { nbt: sol0ar_h4, sc: '' }
-          - { nbt: vol_h4, sc: '' }
-          - { nbt: sol0_h6, sc: '' }
-          - { nbt: sol0ar_h6, sc: '' }
-          - { nbt: vol_h6, sc: '' }
+          - { nbt: sol0_av, sc: '' }
+          - { nbt: sol0_ar, sc: '' }
+          - { nbt: vol, sc: '' }
+          - { nbt: stat, sc: d }
+          - { nbt: pose_av, sc: h }
+          - { nbt: pose_vir, sc: h }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
