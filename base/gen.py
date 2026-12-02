@@ -13,7 +13,7 @@ def link(p, facing, color, receiver=True):
         {'id': 'create:redstone_link', 'FrequencyFirst': {'id': FREQ1, 'count': 1},
          'FrequencyLast': {'id': 'minecraft:%s_wool' % color, 'count': 1}, 'Transmitter': not receiver})
 
-def build(throttle=0, sv_w=0, sv_e=1, burner=250, on=()):
+def build(throttle=0, sv_w=0, sv_e=1, burner=150, on=(), test_engine=False):
     blocks.clear()
     # pont
     for x in range(W):
@@ -52,8 +52,9 @@ def build(throttle=0, sv_w=0, sv_e=1, burner=250, on=()):
     put((8, 2, 9), 'create:gearshift', {'axis': 'z', 'powered': 'false'})          # marche arriere
     link((7, 2, 9), 'west', 'red')
     put((8, 2, 10), 'create:shaft', {'axis': 'z'})
-    put((8, 2, 11), 'create:clutch', {'axis': 'z', 'powered': 'true'})             # moteur (coupe par defaut)
-    put((8, 1, 11), 'minecraft:redstone_wall_torch', {'facing': 'west', 'lit': 'true'})
+    put((8, 2, 11), 'create:clutch', {'axis': 'z', 'powered': 'false' if test_engine else 'true'})  # moteur (coupe par defaut)
+    if not test_engine:  # banc d'essai seulement : moteur embraye d'office
+        put((8, 1, 11), 'minecraft:redstone_wall_torch', {'facing': 'west', 'lit': 'true'})
     put((9, 1, 11), 'create:andesite_casing')
     link((10, 1, 11), 'east', 'lime')
     put((8, 2, 12), 'create:shaft', {'axis': 'z'})
@@ -135,7 +136,7 @@ def save(blocks, out):
 if __name__ == '__main__':
     import argparse
     a = argparse.ArgumentParser(); a.add_argument('out'); a.add_argument('--throttle', type=int, default=0)
-    a.add_argument('--sv', default='01'); a.add_argument('--on', default=''); a.add_argument('--burner', type=int, default=250)
+    a.add_argument('--sv', default='01'); a.add_argument('--on', default=''); a.add_argument('--test-engine', action='store_true'); a.add_argument('--burner', type=int, default=150)
     o = a.parse_args()
-    b = build(o.throttle, int(o.sv[0]), int(o.sv[1]), o.burner, tuple(int(v) for v in o.on.split(',') if v))
+    b = build(o.throttle, int(o.sv[0]), int(o.sv[1]), o.burner, tuple(int(v) for v in o.on.split(',') if v), o.test_engine)
     print(o.out, save(b, o.out), len(b), 'blocs')
