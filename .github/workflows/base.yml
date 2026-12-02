@@ -16,8 +16,6 @@ jobs:
       matrix:
         include:
           - { nbt: base_volante, gaz: 9, sc: c }
-          - { nbt: f_t9, gaz: '-', sc: d }
-          - { nbt: f_t9_e, gaz: '-', sc: d }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

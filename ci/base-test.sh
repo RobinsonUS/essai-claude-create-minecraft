@@ -25,10 +25,19 @@ tx() { # emetteur au sol pour une couleur, alimente par un bloc de redstone ou u
   c "setblock $x -60 -7 create:redstone_link[facing=up,receiver=false]{$F,FrequencyLast:{id:\"minecraft:${col}_wool\",count:1}}" 0.5
 }
 diag() { # lit l'etat de quelques blocs dans le sous-niveau (coordonnees du modele, base posee en 0 -60 0)
-  for p in "5 1 4 bruleur" "8 2 2 manette"  "8 16 8 eolienne" "8 2 13 rsc" "8 2 11 embrayage" "4 10 17 helice_o" "12 10 17 helice_e"; do
+  for p in "5 1 6 bruleur" "8 2 2 manette" "8 16 8 eolienne" "8 2 13 rsc" "8 2 11 embrayage" "4 10 17 helice_o" "12 10 17 helice_e"; do
     set -- $p; c "say DIAG $4"; c "data get block $(P $1 $2 $3)" 0.3
   done
   c "execute if block $(P 8 1 11) minecraft:redstone_wall_torch[lit=false] run say TORCHE_ETEINTE" 0.3
+  for p in "8 2 1 emetteur_gaz" "9 2 1 emetteur_moteur" "6 1 6 recepteur_gaz" "10 1 11 recepteur_moteur" "5 1 6 bruleur"; do
+    set -- $p; c "execute if block $(P $1 $2 $3) #minecraft:air run say ETAT $4 : air" 0.1
+    c "execute if block $(P $1 $2 $3) create:redstone_link[powered=true] run say ETAT $4 : allume" 0.1
+    c "execute if block $(P $1 $2 $3) create:redstone_link[powered=false] run say ETAT $4 : eteint" 0.1
+    c "execute if block $(P $1 $2 $3) aeronautics:adjustable_burner[powered=true] run say ETAT $4 : allume" 0.1
+    c "execute if block $(P $1 $2 $3) aeronautics:adjustable_burner[powered=false] run say ETAT $4 : eteint" 0.1
+  done
+  c "execute if block $(P 9 2 2) minecraft:lever[powered=true] run say ETAT levier_moteur : allume" 0.1
+  c "execute if block $(P 8 2 2) simulated:throttle_lever run say ETAT manette : presente" 0.1
 }
 # le sous-niveau vit dans le "plotyard" : coordonnees reelles = modele + decalage (premier sous-niveau d'un monde neuf)
 P() { echo "$(($1+20481033)) $(($2+128)) $(($3+20481033))"; }
@@ -63,4 +72,4 @@ c "stop" 5
 wait $PID || true
 python3 ../ci/base_report.py out.log
 echo "----- BRUT -----"
-grep -E "DIAG|TORCHE|has the following|=====|Found|Position|Orientation|Velocity|Mass|Assembled|Couldn|Exception|overstress|Overstress" out.log | sed "s/^.*\]: //" | grep -v "Found\|Position\|Orientation\|Velocity\|Mass" | head -80
+grep -E "ETAT|DIAG|TORCHE|has the following|=====|Found|Position|Orientation|Velocity|Mass|Assembled|Couldn|Exception|overstress|Overstress" out.log | sed "s/^.*\]: //" | grep -v "Found\|Position\|Orientation\|Velocity\|Mass" | head -80
