@@ -15,7 +15,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { nbt: capteurs, sc: '' }
+          - { nbt: sol_av_hm3, sc: '' }
+          - { nbt: sol_ar_hm3, sc: '' }
+          - { nbt: pose_av_hm3, sc: h }
+          - { nbt: sol_av_h2, sc: '' }
+          - { nbt: sol_ar_h2, sc: '' }
+          - { nbt: pose_av_h2, sc: h }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -25,5 +30,4 @@ jobs:
       - name: Vol d'essai
         env:
           BOX: '-1 -60 -1 18 -29 20'
-          SENSOR: '7 11 14 14'
         run: bash ci/base-test.sh base3/${{ matrix.nbt }}.nbt - "${{ matrix.sc }}" | tee rapport.txt
