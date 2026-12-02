@@ -13,7 +13,7 @@ def link(p, facing, color, receiver=True):
         {'id': 'create:redstone_link', 'FrequencyFirst': {'id': FREQ1, 'count': 1},
          'FrequencyLast': {'id': 'minecraft:%s_wool' % color, 'count': 1}, 'Transmitter': not receiver})
 
-def build(throttle=0, sv_w=0, sv_e=1, burner=150, on=(), test_engine=False, rpm=80, H=12, windmill=True, wdir=0, props=True, ballast=10):
+def build(throttle=0, sv_w=0, sv_e=1, burner=150, on=(), test_engine=False, rpm=80, H=10, windmill=True, wdir=0, props=True, ballast=9):
     blocks.clear()
     # pont
     for x in range(W):
@@ -146,7 +146,7 @@ def save(blocks, out):
 if __name__ == '__main__':
     import argparse
     a = argparse.ArgumentParser(); a.add_argument('out'); a.add_argument('--throttle', type=int, default=0)
-    a.add_argument('--sv', default='10'); a.add_argument('--rpm', type=int, default=80); a.add_argument('--h', type=int, default=12); a.add_argument('--no-windmill', action='store_true'); a.add_argument('--wdir', type=int, default=0); a.add_argument('--no-props', action='store_true'); a.add_argument('--ballast', type=int, default=10); a.add_argument('--on', default=''); a.add_argument('--test-engine', action='store_true'); a.add_argument('--burner', type=int, default=150)
+    a.add_argument('--sv', default='10'); a.add_argument('--rpm', type=int, default=80); a.add_argument('--h', type=int, default=10); a.add_argument('--no-windmill', action='store_true'); a.add_argument('--wdir', type=int, default=0); a.add_argument('--no-props', action='store_true'); a.add_argument('--ballast', type=int, default=9); a.add_argument('--on', default=''); a.add_argument('--test-engine', action='store_true'); a.add_argument('--burner', type=int, default=150)
     o = a.parse_args()
     b = build(o.throttle, int(o.sv[0]), int(o.sv[1]), o.burner, tuple(int(v) for v in o.on.split(',') if v), o.test_engine, o.rpm, o.h, not o.no_windmill, o.wdir, not o.no_props, o.ballast)
     print(o.out, save(b, o.out), len(b), 'blocs')
