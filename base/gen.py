@@ -13,7 +13,7 @@ def link(p, facing, color, receiver=True):
         {'id': 'create:redstone_link', 'FrequencyFirst': {'id': FREQ1, 'count': 1},
          'FrequencyLast': {'id': 'minecraft:%s_wool' % color, 'count': 1}, 'Transmitter': not receiver})
 
-def build(throttle=0, sv_w=0, sv_e=1, burner=150, on=(), test_engine=False, rpm=80):
+def build(throttle=0, sv_w=0, sv_e=1, burner=150, on=(), test_engine=False, rpm=80, H=12):
     blocks.clear()
     # pont
     for x in range(W):
@@ -65,22 +65,22 @@ def build(throttle=0, sv_w=0, sv_e=1, burner=150, on=(), test_engine=False, rpm=
     for x, side, col, sv, fac in ((4, 'west', 'blue', sv_w, 'west'), (12, 'east', 'yellow', sv_e, 'east')):
         # renvoi vers le haut : les helices poussent a mi-hauteur du ballon (pas de cabrage en vol)
         put((x, 3, 13), 'create:gearbox', {'axis': 'z'})
-        for y in range(4, 9):
+        for y in range(4, H):
             put((x, y, 13), 'create:shaft', {'axis': 'y'})
-        put((x, 9, 13), 'create:gearbox', {'axis': 'x'})
-        put((x, 9, 14), 'create:shaft', {'axis': 'z'})
-        put((x, 9, 15), 'aeronautics:white_envelope_encased_shaft', {'axis': 'z'}, None, replace=True)
-        put((x, 9, 16), 'create:clutch', {'axis': 'z', 'powered': 'false'})        # virage : coupe une helice
-        link((x - 1 if side == 'west' else x + 1, 9, 16), fac, col)
-        put((x, 9, 17), 'aeronautics:propeller_bearing', {'facing': 'south'}, {'id': 'aeronautics:propeller_bearing', 'ScrollValue': sv})
+        put((x, H, 13), 'create:gearbox', {'axis': 'x'})
+        put((x, H, 14), 'create:shaft', {'axis': 'z'})
+        put((x, H, 15), 'aeronautics:white_envelope_encased_shaft', {'axis': 'z'}, None, replace=True)
+        put((x, H, 16), 'create:clutch', {'axis': 'z', 'powered': 'false'})        # virage : coupe une helice
+        link((x - 1 if side == 'west' else x + 1, H, 16), fac, col)
+        put((x, H, 17), 'aeronautics:propeller_bearing', {'facing': 'south'}, {'id': 'aeronautics:propeller_bearing', 'ScrollValue': sv})
         for dx in range(-2, 3):
             for dy in range(-2, 3):
                 if dx == 0 and dy == 0:
-                    put((x, 9, 18), 'minecraft:%s_wool' % ('blue' if side == 'west' else 'yellow'))
+                    put((x, H, 18), 'minecraft:%s_wool' % ('blue' if side == 'west' else 'yellow'))
                 else:
-                    put((x + dx, 9 + dy, 18), 'create:white_sail', {'facing': 'south'})
+                    put((x + dx, H + dy, 18), 'create:white_sail', {'facing': 'south'})
     # bruleurs (4) + recepteurs de la manette des gaz
-    for bx, bz in ((5, 4), (11, 4), (5, 7), (11, 7)):
+    for bx, bz in ((5, 6), (11, 6), (5, 10), (11, 10)):
         put((bx, 1, bz), 'aeronautics:adjustable_burner', {'powered': 'false', 'variant': 'fire'},
             {'id': 'aeronautics:adjustable_burner', 'ScrollValue': burner})
         link((bx + 1 if bx < 8 else bx - 1, 1, bz), 'up', 'orange')
@@ -140,7 +140,7 @@ def save(blocks, out):
 if __name__ == '__main__':
     import argparse
     a = argparse.ArgumentParser(); a.add_argument('out'); a.add_argument('--throttle', type=int, default=0)
-    a.add_argument('--sv', default='10'); a.add_argument('--rpm', type=int, default=80); a.add_argument('--on', default=''); a.add_argument('--test-engine', action='store_true'); a.add_argument('--burner', type=int, default=150)
+    a.add_argument('--sv', default='10'); a.add_argument('--rpm', type=int, default=80); a.add_argument('--h', type=int, default=12); a.add_argument('--on', default=''); a.add_argument('--test-engine', action='store_true'); a.add_argument('--burner', type=int, default=150)
     o = a.parse_args()
-    b = build(o.throttle, int(o.sv[0]), int(o.sv[1]), o.burner, tuple(int(v) for v in o.on.split(',') if v), o.test_engine, o.rpm)
+    b = build(o.throttle, int(o.sv[0]), int(o.sv[1]), o.burner, tuple(int(v) for v in o.on.split(',') if v), o.test_engine, o.rpm, o.h)
     print(o.out, save(b, o.out), len(b), 'blocs')

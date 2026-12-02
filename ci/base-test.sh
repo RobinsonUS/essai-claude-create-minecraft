@@ -25,7 +25,7 @@ tx() { # emetteur au sol pour une couleur, alimente par un bloc de redstone ou u
   c "setblock $x -60 -7 create:redstone_link[facing=up,receiver=false]{$F,FrequencyLast:{id:\"minecraft:${col}_wool\",count:1}}" 0.5
 }
 diag() { # lit l'etat de quelques blocs dans le sous-niveau (coordonnees du modele, base posee en 0 -60 0)
-  for p in "5 1 4 bruleur" "8 2 2 manette"  "8 16 8 eolienne" "8 2 13 rsc" "8 2 11 embrayage" "4 9 17 helice_o" "12 9 17 helice_e"; do
+  for p in "5 1 4 bruleur" "8 2 2 manette"  "8 16 8 eolienne" "8 2 13 rsc" "8 2 11 embrayage" "4 12 17 helice_o" "12 12 17 helice_e"; do
     set -- $p; c "say DIAG $4"; c "data get block $(P $1 $2 $3)" 0.3
   done
   c "execute if block $(P 8 1 11) minecraft:redstone_wall_torch[lit=false] run say TORCHE_ETEINTE" 0.3

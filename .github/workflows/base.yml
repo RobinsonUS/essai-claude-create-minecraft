@@ -15,10 +15,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { nbt: c_t9, gaz: '-', sc: d }
-          - { nbt: c_t9_e, gaz: '-', sc: d }
-          - { nbt: c_t9_eg, gaz: '-', sc: '' }
-          - { nbt: c_t9_e01, gaz: '-', sc: '' }
+          - { nbt: d_t9, gaz: '-', sc: d }
+          - { nbt: d_t9_e, gaz: '-', sc: d }
+          - { nbt: d_t9_e01, gaz: '-', sc: '' }
+          - { nbt: d_h10_e, gaz: '-', sc: '' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
