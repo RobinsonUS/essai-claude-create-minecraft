@@ -6,8 +6,8 @@ import gen
 UP = 12
 PILIERS = [(1, 1), (15, 1), (1, 15), (15, 15), (1, 8), (15, 8), (8, 15)]
 
-def build(throttle=0, sv='10', burner=300, on=(), test_engine=False, H=9, ballast=0, queue=False, chests=True, sensor=0, hole='minecraft:glass', extra_sensor=False, ice=True):
-    haut = gen.build(throttle, int(sv[0]), int(sv[1]), burner, on, test_engine, 80, H, True, 0, True, 0, queue)
+def build(throttle=0, sv='10', burner=300, on=(), test_engine=False, H=9, ballast=0, queue=False, chests=True, sensor=0, hole='minecraft:glass', extra_sensor=False, ice=True, gimbal=True):
+    haut = gen.build(throttle, int(sv[0]), int(sv[1]), burner, on, test_engine, 80, H, True, 0, True, 0, queue, gimbal)
     b = {(x, y + UP, z): v for (x, y, z), v in haut.items()}
     gen.blocks.clear(); gen.blocks.update(b)
     put = gen.put
@@ -87,7 +87,7 @@ if __name__ == '__main__':
     a = argparse.ArgumentParser(); a.add_argument('out'); a.add_argument('--throttle', type=int, default=0)
     a.add_argument('--sv', default='10'); a.add_argument('--burner', type=int, default=300); a.add_argument('--on', default='')
     a.add_argument('--test-engine', action='store_true'); a.add_argument('--h', type=int, default=9)
-    a.add_argument('--ballast', type=int, default=9); a.add_argument('--sensor', type=int, default=0); a.add_argument('--hole', default='minecraft:glass'); a.add_argument('--extra-sensor', action='store_true'); a.add_argument('--no-ice', action='store_true'); a.add_argument('--queue', action='store_true')
+    a.add_argument('--ballast', type=int, default=9); a.add_argument('--sensor', type=int, default=0); a.add_argument('--hole', default='minecraft:glass'); a.add_argument('--extra-sensor', action='store_true'); a.add_argument('--no-ice', action='store_true'); a.add_argument('--no-gimbal', action='store_true'); a.add_argument('--queue', action='store_true')
     o = a.parse_args()
-    b = build(o.throttle, o.sv, o.burner, tuple(int(v) for v in o.on.split(',') if v), o.test_engine, o.h, o.ballast, o.queue, True, o.sensor, o.hole, o.extra_sensor, not o.no_ice)
+    b = build(o.throttle, o.sv, o.burner, tuple(int(v) for v in o.on.split(',') if v), o.test_engine, o.h, o.ballast, o.queue, True, o.sensor, o.hole, o.extra_sensor, not o.no_ice, not o.no_gimbal)
     print(o.out, gen.save(b, o.out), len(b), 'blocs')

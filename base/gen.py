@@ -13,7 +13,7 @@ def link(p, facing, color, receiver=True):
         {'id': 'create:redstone_link', 'FrequencyFirst': {'id': FREQ1, 'count': 1},
          'FrequencyLast': {'id': 'minecraft:%s_wool' % color, 'count': 1}, 'Transmitter': not receiver})
 
-def build(throttle=0, sv_w=0, sv_e=1, burner=150, on=(), test_engine=False, rpm=80, H=10, windmill=True, wdir=0, props=True, ballast=9, queue=False):
+def build(throttle=0, sv_w=0, sv_e=1, burner=150, on=(), test_engine=False, rpm=80, H=10, windmill=True, wdir=0, props=True, ballast=9, queue=False, gimbal=False):
     blocks.clear()
     # pont
     for x in range(W):
@@ -61,7 +61,18 @@ def build(throttle=0, sv_w=0, sv_e=1, burner=150, on=(), test_engine=False, rpm=
         put((8, 1, 11), 'minecraft:redstone_wall_torch', {'facing': 'west', 'lit': 'true'})
     put((9, 1, 11), 'create:andesite_casing')
     link((10, 1, 11), 'east', 'lime')
-    put((8, 2, 12), 'create:shaft', {'axis': 'z'})
+    if gimbal:
+        # coupe-circuit d'inclinaison : 2 capteurs gyroscopiques (tangage avant / arriere) -> redstone -> embrayage.
+        # Au-dela d'environ 9 degres, l'embrayage s'ouvre : les helices ne poussent plus, la base se redresse.
+        put((8, 2, 12), 'create:clutch', {'axis': 'z', 'powered': 'false'})
+        for z in (11, 13):
+            put((6, 2, z), 'simulated:gimbal_sensor', {'axis': 'x'},
+                {'id': 'simulated:gimbal_sensor', 'ScrollValue1': 90, 'ScrollValue2': 90, 'ScrollValue': 90})
+        put((6, 1, 12), 'minecraft:spruce_planks'); put((7, 1, 12), 'minecraft:spruce_planks')
+        put((6, 2, 12), 'minecraft:redstone_wire', {'north': 'side', 'south': 'side', 'east': 'side', 'west': 'none', 'power': '0'})
+        put((7, 2, 12), 'minecraft:redstone_wire', {'north': 'none', 'south': 'none', 'east': 'side', 'west': 'side', 'power': '0'})
+    else:
+        put((8, 2, 12), 'create:shaft', {'axis': 'z'})
     put((8, 2, 13), 'create:rotation_speed_controller', {'axis': 'z'}, {'id': 'create:rotation_speed_controller', 'ScrollValue': rpm})
     put((8, 3, 13), 'create:large_cogwheel', {'axis': 'x'})
     for x in list(range(5, 8)) + list(range(9, 12)):

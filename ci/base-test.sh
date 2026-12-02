@@ -52,12 +52,15 @@ c "forceload add -200 -200 64 64" 5
 printf "place template minecraft:base 0 -60 0\nsable assemble area ${BOX:--1 -60 -1 18 -41 20}\n" >&3; sleep 5
 mark "ASSEMBLE"
 c "sable forceload add @e" 1
-N=75; [[ "$SC" == *c* ]] && N=110
+N=75; [[ "$SC" == *c* ]] && N=110; [[ "$SC" == *l* ]] && N=110
 for t in $(seq 1 $N); do
   mark "T$t"
   [ "$t" = 3 ] && [ "$GAZ" != "-" ] && { gaz "$GAZ"; mark "GAZ_$GAZ"; }
   [ "$t" = 2 ] && [[ "$SC" == *h* ]] && { c "sable physics translation @e add 0 120 0 global" 0.2; mark "MONTEE_120"; }
   [ "$t" = 30 ] && [[ "$SC" == *d* ]] && { c "sable physics rotation @e add axis 1 0 0 20 global" 0.2; mark "PERTURBATION"; }
+  [ "$t" = 30 ] && [[ "$SC" == *g* ]] && { c "sable physics rotation @e add axis 1 0 0 25 global" 0.2; mark "BASCULE_25"; c "execute if block $(P 8 14 12) create:clutch[powered=true] run say COUPE_CIRCUIT OUVERT" 0.3; c "execute if block $(P 8 14 12) create:clutch[powered=false] run say COUPE_CIRCUIT FERME" 0.3; }
+  [ "$t" = 40 ] && [[ "$SC" == *g* ]] && { c "sable physics rotation @e add axis 1 0 0 -25 global" 0.2; mark "BASCULE_M25"; c "execute if block $(P 8 14 12) create:clutch[powered=true] run say COUPE_CIRCUIT OUVERT" 0.3; c "execute if block $(P 8 14 12) create:clutch[powered=false] run say COUPE_CIRCUIT FERME" 0.3; }
+  { [[ "$SC" == *g* ]] || [[ "$SC" == *l* ]]; } && { [ "$t" = 20 ] || [ "$t" = 33 ] || [ "$t" = 50 ] || [ "$t" = 100 ]; } && { c "execute if block $(P 8 14 12) create:clutch[powered=true] run say T$t COUPE_CIRCUIT OUVERT" 0.2; c "execute if block $(P 8 14 12) create:clutch[powered=false] run say T$t COUPE_CIRCUIT FERME" 0.2; }
   if [[ "$SC" == *c* ]]; then  # parcours complet aux commandes du pupitre
     [ "$t" = 25 ] && { levier 9 true; mark "MOTEUR_ON"; }
     [ "$t" = 14 ] && { c "setblock 2 -60 -7 create:redstone_link[facing=up,receiver=false]{$F,FrequencyLast:{id:\"minecraft:lime_wool\",count:1}}" 0.5; c "setblock 2 -60 -8 minecraft:redstone_block" 0.5; mark "SOL_LIME"; }
@@ -90,4 +93,4 @@ python3 ../ci/base_report.py out.log
 echo "----- TEMOIN -----"; grep -A1 "TEMOIN" out.log | cut -c1-500
 echo "----- BRUT T10-T12 -----"; sed -n "/===== T10 =====/,/===== T12 =====/p" out.log | grep -v "Position\|Orientation\|Velocity\|Mass\|Found" | cut -c1-400 | head -150
 echo "----- BRUT -----"
-grep -E "CAPTEUR|EMBRAYAGE|EMBR14|ETAT|DIAG|TORCHE|has the following|=====|Found|Position|Orientation|Velocity|Mass|Assembled|Couldn|Exception|overstress|Overstress" out.log | sed "s/^.*\]: //" | grep -v "Found\|Position\|Orientation\|Velocity\|Mass" | head -200
+grep -E "COUPE_CIRCUIT|CAPTEUR|EMBRAYAGE|EMBR14|ETAT|DIAG|TORCHE|has the following|=====|Found|Position|Orientation|Velocity|Mass|Assembled|Couldn|Exception|overstress|Overstress" out.log | sed "s/^.*\]: //" | grep -v "Found\|Position\|Orientation\|Velocity\|Mass" | head -200
