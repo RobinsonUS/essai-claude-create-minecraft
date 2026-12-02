@@ -51,11 +51,6 @@ c "forceload add -200 -200 64 64" 5
 # comme en jeu : on pose, on attend, puis on assemble (le moteur physique demonte et remonte l'eolienne)
 printf 'place template minecraft:base 0 -60 0\nsable assemble area -1 -60 -1 18 -41 20\n' >&3; sleep 5
 mark "ASSEMBLE"
-c "place template minecraft:base 40 -60 0" 3
-c "say TEMOIN recepteur"; c "data get block 46 -59 6" 0.5
-c "say TEMOIN bruleur"; c "data get block 45 -59 6" 0.5
-c "say TEMOIN emetteur"; c "data get block 48 -58 1" 0.5
-c "setblock 60 -60 0 create:redstone_link" 0.5; c "say TEMOIN lien_nu"; c "data get block 60 -60 0" 0.5
 c "sable forceload add @e" 1
 N=75; [[ "$SC" == *c* ]] && N=110
 for t in $(seq 1 $N); do
