@@ -10,13 +10,13 @@ for l in log:
     m = re.search(r'Found (\d+) sub-levels', l)
     if m: cur = {'phase': phase, 'n': int(m.group(1)), 'subs': []}; rows.append(cur); continue
     if cur is None: continue
-    m = re.search(r'Position: (-?[\d.]+) (-?[\d.]+) (-?[\d.]+)', l)
+    m = re.search(r'Position: ' + ' '.join([r'(-?[\d.]+(?:E-?\d+)?)'] * 3), l)
     if m: cur['subs'].append({'pos': tuple(map(float, m.groups()))}); continue
-    m = re.search(r'Orientation: (-?[\d.]+) (-?[\d.]+) (-?[\d.]+) (-?[\d.]+)', l)
+    m = re.search(r'Orientation: ' + ' '.join([r'(-?[\d.]+(?:E-?\d+)?)'] * 4), l)
     if m and cur['subs']: cur['subs'][-1]['q'] = tuple(map(float, m.groups())); continue
     m = re.search(r'Mass: (-?[\d.]+)', l)
     if m and cur['subs']: cur['subs'][-1]['mass'] = float(m.group(1)); continue
-    m = re.search(r'Linear Velocity: (-?[\d.]+) (-?[\d.]+) (-?[\d.]+)', l)
+    m = re.search(r'Linear Velocity: ' + ' '.join([r'(-?[\d.]+(?:E-?\d+)?)'] * 3), l)
     if m and cur['subs']: cur['subs'][-1]['v'] = tuple(map(float, m.groups()))
 def rot(q, v):
     x, y, z, w = q; vx, vy, vz = v
