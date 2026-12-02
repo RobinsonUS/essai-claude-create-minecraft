@@ -52,6 +52,11 @@ c "forceload add -200 -200 64 64" 5
 c "place template minecraft:base 0 -60 0" 3
 c "sable assemble area -1 -60 -1 18 -41 20" 5
 mark "ASSEMBLE"
+c "place template minecraft:base 40 -60 0" 3
+c "say TEMOIN recepteur"; c "data get block 46 -59 6" 0.5
+c "say TEMOIN bruleur"; c "data get block 45 -59 6" 0.5
+c "say TEMOIN emetteur"; c "data get block 48 -58 1" 0.5
+c "setblock 60 -60 0 create:redstone_link" 0.5; c "say TEMOIN lien_nu"; c "data get block 60 -60 0" 0.5
 c "sable forceload add @e" 1
 N=75; [[ "$SC" == *c* ]] && N=110
 for t in $(seq 1 $N); do
@@ -76,6 +81,7 @@ mark "FIN"
 c "stop" 5
 wait $PID || true
 python3 ../ci/base_report.py out.log
+echo "----- TEMOIN -----"; grep -A1 "TEMOIN" out.log | cut -c1-500
 echo "----- BRUT T10-T12 -----"; sed -n "/===== T10 =====/,/===== T12 =====/p" out.log | grep -v "Position\|Orientation\|Velocity\|Mass\|Found" | cut -c1-400 | head -150
 echo "----- BRUT -----"
 grep -E "ETAT|DIAG|TORCHE|has the following|=====|Found|Position|Orientation|Velocity|Mass|Assembled|Couldn|Exception|overstress|Overstress" out.log | sed "s/^.*\]: //" | grep -v "Found\|Position\|Orientation\|Velocity\|Mass" | head -200
