@@ -1,0 +1,35 @@
+name: Test base volante
+
+on:
+  push:
+    paths:
+      - 'base/**'
+      - 'ci/base*'
+      - '.github/workflows/base.yml'
+  workflow_dispatch:
+
+jobs:
+  vol:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nbt: base_01, gaz: 15, sc: d }
+          - { nbt: base_01, gaz: 4, sc: pv }
+          - { nbt: base_10, gaz: 4, sc: pv }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Vol d'essai
+        run: bash ci/base-test.sh base/${{ matrix.nbt }}.nbt ${{ matrix.gaz }} ${{ matrix.sc }} | tee rapport.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: log-${{ matrix.nbt }}-${{ matrix.gaz }}-${{ matrix.sc }}
+          path: |
+            rapport.txt
+            srv/out.log

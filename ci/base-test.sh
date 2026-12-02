@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Banc d'essai de la base volante (Create 6.0.10, Aeronautics 1.3.3, Sable 2.0.6).
+# Usage : base-test.sh <fichier.nbt> <gaz 0-15> <scenario: lettres d=perturbation p=propulsion v=virage>
+set -uo pipefail
+NBT=$(realpath "$1"); GAZ="${2:-5}"; SC="${3:-}"; NEO=21.1.267
+rm -rf srv && mkdir -p srv/mods && cd srv
+curl -sSfL -o installer.jar "https://maven.neoforged.net/releases/net/neoforged/neoforge/$NEO/neoforge-$NEO-installer.jar"
+java -jar installer.jar --installServer . > install.log 2>&1
+python3 ../ci/avion_mods.py mods || exit 1
+echo "eula=true" > eula.txt
+printf 'online-mode=false\nlevel-type=minecraft\\:flat\nspawn-protection=0\nspawn-monsters=false\nspawn-animals=false\nmax-tick-time=-1\n' > server.properties
+mkdir -p world/generated/minecraft/structures && cp "$NBT" world/generated/minecraft/structures/base.nbt
+mkfifo console; exec 3<>console
+./run.sh nogui <console >out.log 2>&1 &
+PID=$!
+for i in $(seq 1 300); do grep -q "Done (" out.log && break; kill -0 $PID 2>/dev/null || { tail -80 out.log; exit 1; }; sleep 2; done
+grep -q "Done (" out.log || { tail -80 out.log; exit 1; }
+c() { echo "$1" >&3; sleep "${2:-1}"; }
+mark() { c "say ===== $1 =====" 0.5; }
+F='FrequencyFirst:{id:"minecraft:feather",count:1}'
+tx() { # emetteur au sol pour une couleur, alimente par un bloc de redstone ou un levier analogique
+  local x=$1 col=$2 lvl=$3
+  if [ "$lvl" -ge 15 ]; then c "setblock $x -60 -8 minecraft:redstone_block" 0.2
+  else c "setblock $x -60 -8 create:analog_lever[face=floor,facing=north]{State:$lvl}" 0.2; fi
+  c "setblock $x -60 -7 create:redstone_link[facing=up,receiver=false]{$F,FrequencyLast:{id:\"minecraft:${col}_wool\",count:1}}" 0.5
+}
+c "gamerule doDaylightCycle false"; c "gamerule doMobSpawning false"
+c "forceload add -200 -200 64 64" 5
+# pose et assemblage dans le meme tick (l'eolienne ne doit pas s'assembler au sol avant)
+printf 'place template minecraft:base 0 -60 0\nsable assemble area -1 -60 -1 18 -41 20\n' >&3; sleep 5
+mark "ASSEMBLE"
+c "sable forceload add @e" 1
+for t in $(seq 1 75); do
+  mark "T$t"
+  [ "$t" = 3 ] && { tx 0 orange "$GAZ"; mark "GAZ_$GAZ"; }
+  [ "$t" = 30 ] && [[ "$SC" == *d* ]] && { c "sable physics rotation @e add axis 1 0 0 20 global" 0.2; mark "PERTURBATION"; }
+  [ "$t" = 35 ] && [[ "$SC" == *p* ]] && { tx 4 lime 15; mark "MOTEUR"; }
+  [ "$t" = 55 ] && [[ "$SC" == *v* ]] && { tx 8 blue 15; mark "VIRAGE_GAUCHE"; }
+  c "sable info @e" 1
+done
+mark "FIN"
+c "stop" 5
+wait $PID || true
+python3 ../ci/base_report.py out.log
+echo "----- BRUT -----"
+grep -E "=====|Found|Position|Orientation|Velocity|Mass|Assembled|Couldn|Exception|overstress|Overstress" out.log | sed "s/^.*\]: //" | head -60
