@@ -28,7 +28,9 @@ diag() { # lit l'etat de quelques blocs dans le sous-niveau (coordonnees du mode
   for p in "5 1 4 bruleur" "6 1 4 recepteur_gaz" "8 16 8 eolienne" "8 2 13 rsc" "8 2 11 embrayage" "4 3 17 helice_o" "12 3 17 helice_e"; do
     set -- $p; c "say DIAG $4"; c "execute positioned $(($1)).5 $(($2-59)).5 $(($3)).5 in_sub_level @e run data get block ~ ~ ~" 0.3
     c "execute positioned $(($1)).5 $(($2-59)).5 $(($3)).5 in_sub_level @e run execute if block ~ ~ ~ minecraft:air run say VIDE" 0.3
+    c "execute positioned $(($1)).5 $(($2-59)).5 $(($3)).5 in_sub_level @e run execute if block ~ ~ ~ create:redstone_link run say LINK" 0.3
   done
+  c "say DIAG emetteur_sol"; c "data get block 0 -60 -7" 0.3
 }
 c "gamerule doDaylightCycle false"; c "gamerule doMobSpawning false"
 c "forceload add -200 -200 64 64" 5
@@ -50,4 +52,4 @@ c "stop" 5
 wait $PID || true
 python3 ../ci/base_report.py out.log
 echo "----- BRUT -----"
-grep -E "DIAG|VIDE|has the following|=====|Found|Position|Orientation|Velocity|Mass|Assembled|Couldn|Exception|overstress|Overstress" out.log | sed "s/^.*\]: //" | grep -v "Found\|Position\|Orientation\|Velocity\|Mass" | head -80
+grep -E "DIAG|VIDE|LINK|has the following|=====|Found|Position|Orientation|Velocity|Mass|Assembled|Couldn|Exception|overstress|Overstress" out.log | sed "s/^.*\]: //" | grep -v "Found\|Position\|Orientation\|Velocity\|Mass" | head -80

@@ -16,8 +16,7 @@ jobs:
       matrix:
         include:
           - { nbt: base_01, gaz: 15, sc: d }
-          - { nbt: base_01, gaz: 4, sc: pv }
-          - { nbt: base_10, gaz: 4, sc: pv }
+          - { nbt: base_t15, gaz: 0, sc: d }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
