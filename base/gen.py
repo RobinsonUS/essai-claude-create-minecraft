@@ -54,8 +54,7 @@ def build(throttle=0, sv_w=0, sv_e=1, burner=150, on=(), test_engine=False, rpm=
     for y in range(3, 15):
         put((8, y, 8), 'create:shaft', {'axis': 'y'})
     put((8, 2, 8), 'create:gearbox', {'axis': 'x'})
-    put((8, 2, 9), 'create:gearshift', {'axis': 'z', 'powered': 'false'})          # marche arriere
-    link((7, 2, 9), 'west', 'red')
+    put((8, 2, 9), 'create:shaft', {'axis': 'z'})
     put((8, 2, 10), 'create:shaft', {'axis': 'z'})
     put((8, 2, 11), 'create:clutch', {'axis': 'z', 'powered': 'false' if test_engine else 'true'})  # moteur (coupe par defaut)
     if not test_engine:  # banc d'essai seulement : moteur embraye d'office
@@ -66,7 +65,11 @@ def build(throttle=0, sv_w=0, sv_e=1, burner=150, on=(), test_engine=False, rpm=
     put((8, 2, 13), 'create:rotation_speed_controller', {'axis': 'z'}, {'id': 'create:rotation_speed_controller', 'ScrollValue': rpm})
     put((8, 3, 13), 'create:large_cogwheel', {'axis': 'x'})
     for x in list(range(5, 8)) + list(range(9, 12)):
-        put((x, 3, 13), 'create:shaft', {'axis': 'x'})
+        if x in (6, 10):  # marche arriere APRES le variateur (le variateur impose son sens de sortie)
+            put((x, 3, 13), 'create:gearshift', {'axis': 'x', 'powered': 'false'})
+            link((x, 3, 12), 'north', 'red')
+        else:
+            put((x, 3, 13), 'create:shaft', {'axis': 'x'})
     for x, side, col, sv, fac in ((4, 'west', 'blue', sv_w, 'west'), (12, 'east', 'yellow', sv_e, 'east')):
         # renvoi vers le haut : les helices poussent a mi-hauteur du ballon (pas de cabrage en vol)
         put((x, 3, 13), 'create:gearbox', {'axis': 'z'})

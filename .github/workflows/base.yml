@@ -16,8 +16,8 @@ jobs:
       matrix:
         include:
           - { nbt: test_stationnaire, gaz: '-', sc: d }
-          - { nbt: test_avant, gaz: '-', sc: d }
-          - { nbt: test_arriere, gaz: '-', sc: '' }
+          - { nbt: test_avant, gaz: '-', sc: '' }
+          - { nbt: test_marche_arriere, gaz: '-', sc: '' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
