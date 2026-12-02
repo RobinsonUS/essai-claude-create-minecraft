@@ -15,10 +15,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { nbt: h_ref, gaz: '-', sc: '' }
-          - { nbt: h_nowind, gaz: '-', sc: '' }
-          - { nbt: h_wdir1, gaz: '-', sc: '' }
-          - { nbt: h_noprops, gaz: '-', sc: '' }
+          - { nbt: k8, gaz: '-', sc: d }
+          - { nbt: k12, gaz: '-', sc: d }
+          - { nbt: k10_e, gaz: '-', sc: d }
+          - { nbt: k10_e01, gaz: '-', sc: '' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
