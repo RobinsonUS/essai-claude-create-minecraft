@@ -6,7 +6,7 @@ import gen
 UP = 12
 PILIERS = [(1, 1), (15, 1), (1, 15), (15, 15), (1, 8), (15, 8), (8, 15)]
 
-def build(throttle=0, sv='10', burner=300, on=(), test_engine=False, H=9, ballast=0, queue=False, chests=True, sensor=0, hole='minecraft:glass', extra_sensor=False, ice=True, gimbal=False):
+def build(throttle=0, sv='10', burner=300, on=(), test_engine=False, H=9, ballast=0, queue=False, chests=True, sensor=0, hole='minecraft:glass', extra_sensor=False, ice=True, gimbal=False, assiette=False):
     haut = gen.build(throttle, int(sv[0]), int(sv[1]), burner, on, test_engine, 80, H, True, 0, True, 0, queue, gimbal)
     b = {(x, y + UP, z): v for (x, y, z), v in haut.items()}
     gen.blocks.clear(); gen.blocks.update(b)
@@ -80,6 +80,24 @@ def build(throttle=0, sv='10', burner=300, on=(), test_engine=False, H=9, ballas
                 nb = gen.blocks.get((x + dx, y, z + dz))
                 pr[d] = 'true' if nb and (nb[0].endswith('_fence') or nb[0].endswith('_log')) else 'false'
             pr['waterlogged'] = 'false'
+    if assiette:
+        # "assiette" : tout monte d'un bloc, dessous en glace plus petit, bords releves en escaliers a l'envers
+        b = {(x, y + 1, z): v for (x, y, z), v in gen.blocks.items()}
+        gen.blocks.clear(); gen.blocks.update(b)
+        def ring(y, d, half):
+            lo, hi = -d, 16 + d
+            for x in range(lo, hi + 1):
+                for z in range(lo, hi + 1):
+                    if x in (lo, hi) or z in (lo, hi):
+                        if (x, y, z) in gen.blocks: continue
+                        fac = 'east' if x == lo else 'west' if x == hi else 'south' if z == lo else 'north'
+                        gen.put((x, y, z), 'minecraft:stone_brick_stairs', {'facing': fac, 'half': half, 'shape': 'straight', 'waterlogged': 'false'})
+        for x in range(1, 16):
+            for z in range(1, 16):
+                gen.put((x, 0, z), 'minecraft:packed_ice')
+        ring(0, 0, 'top')       # bord du dessous : 15x15 glace + couronne d'escaliers
+        ring(1, 1, 'top')       # au niveau du plancher : couronne exterieure
+        ring(2, 1, 'top'); ring(2, 2, 'top')  # encore un cran plus haut et plus large
     return gen.blocks
 
 if __name__ == '__main__':
@@ -87,7 +105,7 @@ if __name__ == '__main__':
     a = argparse.ArgumentParser(); a.add_argument('out'); a.add_argument('--throttle', type=int, default=0)
     a.add_argument('--sv', default='10'); a.add_argument('--burner', type=int, default=300); a.add_argument('--on', default='')
     a.add_argument('--test-engine', action='store_true'); a.add_argument('--h', type=int, default=9)
-    a.add_argument('--ballast', type=int, default=9); a.add_argument('--sensor', type=int, default=0); a.add_argument('--hole', default='minecraft:glass'); a.add_argument('--extra-sensor', action='store_true'); a.add_argument('--no-ice', action='store_true'); a.add_argument('--gimbal', action='store_true'); a.add_argument('--queue', action='store_true')
+    a.add_argument('--ballast', type=int, default=9); a.add_argument('--sensor', type=int, default=0); a.add_argument('--hole', default='minecraft:glass'); a.add_argument('--extra-sensor', action='store_true'); a.add_argument('--no-ice', action='store_true'); a.add_argument('--gimbal', action='store_true'); a.add_argument('--assiette', action='store_true'); a.add_argument('--queue', action='store_true')
     o = a.parse_args()
-    b = build(o.throttle, o.sv, o.burner, tuple(int(v) for v in o.on.split(',') if v), o.test_engine, o.h, o.ballast, o.queue, True, o.sensor, o.hole, o.extra_sensor, not o.no_ice, o.gimbal)
+    b = build(o.throttle, o.sv, o.burner, tuple(int(v) for v in o.on.split(',') if v), o.test_engine, o.h, o.ballast, o.queue, True, o.sensor, o.hole, o.extra_sensor, not o.no_ice, o.gimbal, o.assiette)
     print(o.out, gen.save(b, o.out), len(b), 'blocs')
