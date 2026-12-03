@@ -60,6 +60,7 @@ for t in $(seq 1 $N); do
   [ "$t" = 1 ] && [[ "$SC" == *m* ]] && { c "fill -12 -60 -45 30 -60 -44 minecraft:stone" 0.5; mark "MARCHE_1"; }
   [ "$t" = 1 ] && [[ "$SC" == *n* ]] && { c "fill -12 -60 ${WALLF:--4} 40 -58 $((${WALLF:--4}+1)) minecraft:stone" 0.5; mark "MUR_PROCHE"; }
   [ "$t" = 1 ] && [[ "$SC" == *b* ]] && { c "fill -12 -60 ${WALLB:-20} 40 -58 $((${WALLB:-20}+1)) minecraft:stone" 0.5; mark "MUR_ARRIERE"; }
+  [ "$t" = 1 ] && [[ "$SC" == *r* ]] && { c "fill -12 -60 -12 6 -58 40 minecraft:stone" 0.5; mark "MARCHE_SOUS_MOITIE"; }
   [ "$t" = 3 ] && [[ "$SC" == *i* ]] && { c "sable physics impulse @e linear 0 0 -${IMP:-2000} global" 0.2; mark "POUSSEE_${IMP:-2000}"; }
   [ "$t" = 2 ] && [[ "$SC" == *h* ]] && { c "sable physics translation @e add 0 120 0 global" 0.2; mark "MONTEE_120"; }
   [ "$t" = 30 ] && [[ "$SC" == *d* ]] && { c "sable physics rotation @e add axis 1 0 0 20 global" 0.2; mark "PERTURBATION"; }

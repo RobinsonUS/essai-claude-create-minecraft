@@ -6,7 +6,7 @@ import gen
 from gen import put, link
 
 W = 25; C = 12
-def build(throttle=0, sv='10', burner=500, on=(), test_engine=False, PY=9, ballast=0, queue=False, rpm=80, px_off=8):
+def build(throttle=0, sv='10', burner=500, on=(), test_engine=False, PY=13, ballast=8, queue=False, rpm=80, px_off=8):
     gen.blocks.clear()
     # niveau 0 : dessous en glace compactee (frottement nul), tapis dessus
     for x in range(W):
@@ -150,8 +150,8 @@ if __name__ == '__main__':
     import argparse
     a = argparse.ArgumentParser(); a.add_argument('out', nargs='?'); a.add_argument('--throttle', type=int, default=0)
     a.add_argument('--sv', default='10'); a.add_argument('--burner', type=int, default=500); a.add_argument('--on', default='')
-    a.add_argument('--test-engine', action='store_true'); a.add_argument('--py', type=int, default=9)
-    a.add_argument('--ballast', type=int, default=0); a.add_argument('--queue', action='store_true'); a.add_argument('--com', action='store_true')
+    a.add_argument('--test-engine', action='store_true'); a.add_argument('--py', type=int, default=13)
+    a.add_argument('--ballast', type=int, default=8); a.add_argument('--queue', action='store_true'); a.add_argument('--com', action='store_true')
     o = a.parse_args()
     b = build(o.throttle, o.sv, o.burner, tuple(int(v) for v in o.on.split(',') if v), o.test_engine, o.py, o.ballast, o.queue)
     if o.com:
