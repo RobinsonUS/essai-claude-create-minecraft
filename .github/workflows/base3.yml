@@ -15,10 +15,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { nbt: a_oui, sc: m, imp: 0, box: '-3 -60 -3 20 -28 22' }
-          - { nbt: a_non, sc: m, imp: 0, box: '-1 -60 -1 18 -29 20' }
-          - { nbt: a_oui, sc: w, imp: 0, box: '-3 -60 -3 20 -28 22' }
-          - { nbt: a_non, sc: w, imp: 0, box: '-1 -60 -1 18 -29 20' }
+          - { nbt: h2, sc: m, imp: 0, box: '-1 -60 -1 18 -29 20' }
+          - { nbt: h2, sc: w, imp: 0, box: '-1 -60 -1 18 -29 20' }
+          - { nbt: hm3, sc: m, imp: 0, box: '-1 -60 -1 18 -29 20' }
+          - { nbt: hm3, sc: w, imp: 0, box: '-1 -60 -1 18 -29 20' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
