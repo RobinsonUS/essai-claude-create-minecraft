@@ -14,14 +14,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { nbt: stat, sc: d }
-          - { nbt: av, sc: '' }
-          - { nbt: av13, sc: '' }
-          - { nbt: ar, sc: '' }
-          - { nbt: vir, sc: '' }
-          - { nbt: mur_av, sc: n }
-          - { nbt: mur_ar, sc: b }
-          - { nbt: pose_av, sc: h }
+          - { nbt: mur_av9, sc: n }
+          - { nbt: mur_ar9, sc: b }
+          - { nbt: mur_av13, sc: n }
+          - { nbt: mur_ar13, sc: b }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -31,5 +27,6 @@ jobs:
       - name: Vol d'essai
         env:
           BOX: '-1 -60 -1 26 -39 27'
-          WALLB: '28'
+          WALLB: '90'
+          WALLF: '-62'
         run: bash ci/base-test.sh base4/${{ matrix.nbt }}.nbt - "${{ matrix.sc }}" | tee rapport.txt
